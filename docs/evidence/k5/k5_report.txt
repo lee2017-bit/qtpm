@@ -1,0 +1,70 @@
+
+==== qtpm K5 (QNX stack on qtpm, seal, tamper, restart)  2026-11-15T02:19:39+09:00
+
+==== 1. builds
+
+==== 2. image
+  [uid=0 gid=0 perms=0755] bin/qtpm=~/qtpm/build/qnx-x86_64/qtpm
+  [uid=0 gid=0 perms=0755] bin/qtpmd=~/qtpm/build/qnx-x86_64/qtpmd
+  [uid=0 gid=0 perms=0755] bin/dev_contract=~/qtpm/build/qnx-x86_64/dev_contract
+  [uid=0 gid=0 perms=0755] lib/libtss2-tcti-qtpm.so=~/qtpm/build/qnx-x86_64/libtss2-tcti-qtpm.so
+  [uid=0 gid=0 perms=0444] etc/tabrm_qtpm.cfg=~/qtpm-k0/tabrm_qtpm.cfg
+  [uid=0 gid=0 perms=0755] bin/tabrm=~/qnx800/target/qnx/x86_64/sbin/tabrm
+  [uid=0 gid=0 perms=0755] lib/dll/tabrm_rm_mod_intel.so=~/qnx800/target/qnx/x86_64/lib/dll/tabrm_rm_mod_intel.so
+  [uid=0 gid=0 perms=0755] lib/libtcti_tabrm.so.1=~/qnx800/target/qnx/x86_64/lib/libtcti_tabrm.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2_helper.so.1=~/qnx800/target/qnx/x86_64/lib/libtss2_helper.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2-mu.so.1=~/qnx800/target/qnx/x86_64/usr/lib/libtss2-mu.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2-sys.so.1=~/qnx800/target/qnx/x86_64/usr/lib/libtss2-sys.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2-rc.so.1=~/qnx800/target/qnx/x86_64/usr/lib/libtss2-rc.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2-esys.so.1=~/qnx800/target/qnx/x86_64/usr/lib/libtss2-esys.so.1
+  [uid=0 gid=0 perms=0755] lib/libtss2-tctildr.so.1=~/qnx800/target/qnx/x86_64/usr/lib/libtss2-tctildr.so.1
+  [uid=0 gid=0 perms=0755] bin/tpm2_getrandom=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_getrandom
+  [uid=0 gid=0 perms=0755] bin/tpm2_pcrread=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_pcrread
+  [uid=0 gid=0 perms=0755] bin/tpm2_pcrextend=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_pcrextend
+  [uid=0 gid=0 perms=0755] bin/tpm2_createprimary=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_createprimary
+  [uid=0 gid=0 perms=0755] bin/tpm2_createpolicy=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_createpolicy
+  [uid=0 gid=0 perms=0755] bin/tpm2_create=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_create
+  [uid=0 gid=0 perms=0755] bin/tpm2_load=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_load
+  [uid=0 gid=0 perms=0755] bin/tpm2_unseal=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_unseal
+  [uid=0 gid=0 perms=0755] bin/tpm2_getcap=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_getcap
+  [uid=0 gid=0 perms=0755] bin/tpm2_flushcontext=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_flushcontext
+  [uid=0 gid=0 perms=0755] bin/tpm2_readpublic=~/qnx800/target/qnx/x86_64/usr/bin/tpm2_readpublic
+
+==== 3. boot (swtpm + tpm-tis), timeout 1200s
+qemu-system-x86_64: terminating on signal 15 from pid 24280 (bash)
+boot+test took 13s
+
+==== 4. on-device results
+ok    qtpmd started (-U 98:98 -g 40 -m 0660)
+ok    /dev/tpm0 is crw-rw---- (root + group 40 only)
+ok    QNX tabrm started with libtss2-tcti-qtpm.so
+ok    later tpm2-tools use tabrm (TCTI not leaked)
+ok    tpm2_getrandom via tabrm -> qtpmd
+ok    tpm2_pcrread via tabrm
+ok    tpm2_getcap via tabrm
+ok    tpm2_getrandom via qtpm TCTI directly
+ok    measure good logic + quote 1
+ok    seal key to PCR10 (createprimary/createpolicy/create/load)
+ok    unseal before tamper returns the key
+ok    measure tampered logic + quote 2
+ok    unseal after tamper is refused
+ok    clients fail while qtpmd is down
+ok    qtpmd restart: clients work again
+ok    TPM state survives driver restart (PCR10 same)
+ok    tabrm recovers by itself after qtpmd restart (TCTI reconnect)
+ok    tabrm restart after qtpmd restart: tools work
+info  unseal-after-tamper: rc=1 ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed | ERROR: Unable to run tpm2_unseal
+info  tabrm-after-kill: rc=1 ERROR: Esys_GetCapability(0xA000A) - tcti:IO failure | ERROR: Unable to run tpm2_getrandom
+info  tabrm-after-qtpmd-restart: rc=0 c0a0366177fbfee9
+
+==== 5. host verifier on quotes taken on QNX
+ok    good_boot -> VERDICT: TRUSTED
+ok    tampered_logic -> VERDICT: NOT TRUSTED
+          [FAIL] all measured software known-good — unknown /data/qtpm/app_v2.bin (02e4358826af...)
+ok    forged_log -> VERDICT: NOT TRUSTED
+          [FAIL] event log matches TPM — log does not replay to the signed PCR digest (log edited or incomplete)
+ok    replayed_answer -> VERDICT: NOT TRUSTED
+          [FAIL] fresh (nonce) — nonce mismatch: replayed or stale quote
+
+K5 RESULT: PASS  (QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64; verifier scenarios 4/4)
+Report: ~/qtpm-k0/k5-20261115-021939/k5_report.txt

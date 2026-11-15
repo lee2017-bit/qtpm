@@ -9,8 +9,10 @@ can check: right device, fresh answer, untouched record, only known-good softwar
 TPM's private key never leaves the chip, and its records can be extended but not
 rewritten by software.
 
-> Status: work in progress for the QNX Global Hackathon (Low-level Software).
-> This README only states what has been run. Everything marked *pending* is not done yet.
+> QNX Global Hackathon entry (Low-level Software). Everything below ran on **QNX 8.0 in QEMU
+> (x86_64) with a TPM 2.0 emulator (swtpm) on QEMU's `tpm-tis` device**; the raw logs are in
+> [`docs/evidence/`](docs/evidence/) and the dated log is [`docs/RESULTS.md`](docs/RESULTS.md).
+> Not done yet: real hardware with a discrete TPM chip, and aarch64. This README only states what has been run.
 
 ## What runs today
 
@@ -62,18 +64,77 @@ src/            tpm2_cmds.c (commands)  tis.c (FIFO protocol)  regs_mmio.c (QNX/
                 tcti_qtpm.c (libtss2-tcti-qtpm.so, standard TCTI for tabrm / tpm2-tools)
                 sha256.c  transport_swtpm.c (host test transport)
 tools/qtpm.c    CLI: info | startup | random | pcrread | measure | quote   (-t tis | dev | swtpm)
-tools/pc/       k0 (qtpm on QNX)  k1 (QNX TCG stack recon)  k2 (UEFI PCR4)  k3 (secpol)
-                k4 (/dev/tpm0)  k5 (tabrm + tpm2-tools, seal, tamper, restart)  secpol_derive.py
+tools/pc/       demo.sh (narrated demo)  k0 (qtpm on QNX)  k1 (QNX TCG stack recon)  k2 (UEFI PCR4)
+                k3 (secpol)  k4 (/dev/tpm0)  k5 (tabrm + tpm2-tools, seal, tamper, restart)  secpol_derive.py
 verifier/       qtpm_verify.py (enroll | golden | verify)
 tests/          test_attestation.sh  qemu_linux_tis.sh  dev_contract.c
 docs/RESULTS.md dated log of every run
+docs/evidence/  raw reports and QNX serial consoles of those runs
 ```
+
+## How qtpm uses QNX
+
+| QNX feature | Where |
+|---|---|
+| Resource manager (`secpol_resmgr_attach`, `iofunc_*`, extended OCB, `io_write`/`io_read`/`io_notify` with `iofunc_notify_trigger`, single-threaded `dispatch_block` loop) | [`src/qtpmd.c`](src/qtpmd.c) |
+| Device memory mapping of the TIS window (`mmap_device_memory`) | [`src/regs_mmio.c`](src/regs_mmio.c) |
+| Privilege drop with abilities (`procmgr_ability` deny+lock: MEM_PHYS, IO, INTERRUPT, PATHSPACE, SPAWN, ...), `procmgr_daemon`, run as non-root | [`src/qtpmd.c`](src/qtpmd.c) `drop_privileges()` |
+| Security policies: custom permission class `qtpm` (`secpol_get_permission`, `secpol_check_permission`), `mem_phys` range, `channel_connect`, `mount_point` for `/dev/tpm0` | [`src/qtpmd.c`](src/qtpmd.c) `setup_permissions()`, [`tools/pc/k3_secpol.sh`](tools/pc/k3_secpol.sh), [`tools/pc/secpol_derive.py`](tools/pc/secpol_derive.py) |
+| QNX's own TPM stack (SDP package Security - TCG: `tabrm`, tpm2-tss, tpm2-tools) driven through a standard TCTI | [`src/tcti_qtpm.c`](src/tcti_qtpm.c), [`tools/pc/k5_qnx_stack.sh`](tools/pc/k5_qnx_stack.sh) |
+| System images with `mkqnximage` snippets (`system_files`, `data_files`, `post_start`, `secpolused`, `definitions`), UEFI boot of the IFS | `tools/pc/k*.sh`, [`tools/pc/k2_uefi_pcr.sh`](tools/pc/k2_uefi_pcr.sh) |
+| QNX toolchain: `qcc -Vgcc_ntox86_64`, `-lsecpol` | [`Makefile`](Makefile) |
 
 ## Build
 
 ```sh
-make                                              # host build (tests against swtpm)
-make CC="qcc -Vgcc_ntox86_64" OUT=build/qnx-x86_64  # QNX 8.0 x86_64: qtpm, qtpmd, dev_contract
+make                                                # host build (tests against swtpm)
+source ~/qnx800/qnxsdp-env.sh
+make CC="qcc -Vgcc_ntox86_64" OUT=build/qnx-x86_64  # QNX 8.0 x86_64: qtpm, qtpmd, libtss2-tcti-qtpm.so, dev_contract
+```
+
+## Run it on QNX 8.0 (QEMU x86_64)
+
+What we used:
+
+| | |
+|---|---|
+| QNX | QNX SDP 8.0 (free non-commercial licence from QNX Everywhere); guest reports `QNX 8.0.0 2026/10/30 x86pc x86_64`. The SDP package `com.qnx.qnx800.target.security.tcg` (tabrm, tpm2-tss, tpm2-tools) is needed for `demo.sh`, K5 and K3; it was installed in our SDP |
+| Toolchain | `qcc -Vgcc_ntox86_64` (GCC 12.2.0 from the SDP), GNU make |
+| Target | QEMU 6.2 `qemu-system-x86_64`, `pc` machine, TCG (KVM is used when available), 1 GiB, image built with `mkqnximage --type=qemu --arch=x86_64`. TPM: swtpm 0.6.3 attached as `-device tpm-tis` (MMIO at 0xFED40000). UEFI test: Ubuntu OVMF 2022.02 |
+| Host | Ubuntu 22.04 (we used WSL2), Python 3 with `cryptography` for the verifier |
+
+```sh
+sudo apt install build-essential python3 python3-cryptography qemu-system-x86 swtpm swtpm-tools ovmf
+# QNX SDP 8.0 installed at ~/qnx800 (or set QNX_SDP=...)
+tools/pc/demo.sh       # narrated demo: QNX boots, seals a key, attests, is attacked; verifier verdicts
+```
+
+Each script builds qtpm with `qcc`, builds a QNX image with `mkqnximage` (qtpm and the
+test steps go in through local snippets), boots it in QEMU with swtpm, reads the results
+from the serial console, and checks quotes with the host verifier. Every check prints
+`ok`/`FAIL`, and the last line is `Kn RESULT: PASS` or `FAIL`. Logs go to `~/qtpm-k0/<test>-<time>/`
+(env `WORK`). One boot takes about 15-60 s in TCG; the first image build takes longer.
+
+| Script | What it checks |
+|---|---|
+| `tools/pc/k0_qnx_tpm.sh` | qtpm CLI on QNX over the raw TIS window: startup, random, pcrread, measure, quote; host verifier TRUSTED |
+| `tools/pc/k4_qnx_resmgr.sh` | `qtpmd` at `/dev/tpm0`: quote through the device, 4 concurrent clients, malformed writes refused, `/dev/tpm0` contract (`tests/dev_contract.c`, 11 checks), non-root clients refused |
+| `tools/pc/k5_qnx_stack.sh` | QNX `tabrm` + tpm2-tools on qtpm, sealing to PCR10 and refusal after tamper, 4 verifier scenarios with quotes from QNX, driver kill/restart |
+| `tools/pc/k2_uefi_pcr.sh` | UEFI boot (OVMF): PCR4 is the same for the same IFS and changes when one file inside the IFS changes |
+| `PHASE=gen tools/pc/k3_secpol.sh` | secpol develop mode: records what each type needs (`secpolgenerate`) |
+| `python3 tools/pc/secpol_derive.py ~/qtpm-k0/secpol/generated.pol ~/qtpm-k0/secpol/enforce.pol` | removes only the intruder's TPM rights from the recorded policy |
+| `PHASE=enforce tools/pc/k3_secpol.sh` | secure mode: a root process of type `intruder_t` cannot map TIS, extend or quote; the policy in force is attested (PCR11) and verifies TRUSTED |
+| `PHASE=lax tools/pc/k3_secpol.sh` | the same device booted with the weaker recorded policy is reported NOT TRUSTED |
+| `tools/pc/k1_tcg_recon.sh` | inventory of the TPM support that QNX SDP 8.0 itself ships (no pass/fail) |
+
+Using it on a QNX target by hand:
+
+```sh
+qtpmd -S -U 98:98 -g 40 -m 0660          # driver; -S: Startup+SelfTest, -P: secpol checks, -p: TIS base
+tabrm -C /system/etc/tabrm_qtpm.cfg       # QNX broker on qtpm (config: tools/pc/k5_qnx_stack.sh)
+TPM2TOOLS_TCTI=libtcti_tabrm.so.1 tpm2_getrandom --hex 16
+qtpm -t dev measure 10 /path/to/logic.bin /data/events.jsonl
+qtpm -t dev quote <nonce-hex> 10 > quote.json     # verify on the host: verifier/qtpm_verify.py
 ```
 
 ## Try it on a Linux host (no QNX needed)

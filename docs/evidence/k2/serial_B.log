@@ -1,0 +1,43 @@
+[=3hBdsDxe: failed to load Boot0001 "UEFI QEMU DVD-ROM QM00003 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Secondary,Master,0x0): Not Found
+BdsDxe: loading Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Primary,Master,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1,0x1)/Ata(Primary,Master,0x0)
+
+UEFI boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+---> Starting misc
+QTPM_K2_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_MARKER qtpm IFS marker B
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00002100 capability 0x30000697
+QTPM_PCR 0 bcd55ddd3661d8532c8c420f19c7cf10c815046b7f7df1d5b18efb5d060a79e1
+QTPM_PCR 1 8aef78e65ebf173e2673e708c618d9287b5782deef8ef9867190ba872cb1cc41
+QTPM_PCR 2 d202fbb8e12919ff5cc10689c96bfa91bea12ed53d633afafb49037532d450af
+QTPM_PCR 3 3d458cfe55cc03ea1f443f1562beec8df51c75e14a9fcf9a7234a13f198e7969
+QTPM_PCR 4 e4484f62e4aa8d99e42b0bdbf9848cb35e15f1973d395592793010521e8a25dc
+QTPM_PCR 5 f07d6520a8b880f9f60e93ee128bf2f8e984fda873654c990440861996996613
+QTPM_PCR 6 3d458cfe55cc03ea1f443f1562beec8df51c75e14a9fcf9a7234a13f198e7969
+QTPM_PCR 7 65caf8dd1e0ea7a6347b635d2b379c93b9a1351edc2afc3ecda700e534eb3068
+QTPM_K2_END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:20
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

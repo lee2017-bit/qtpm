@@ -1,0 +1,9 @@
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [FAIL] fresh (nonce) — nonce mismatch: replayed or stale quote
+  [PASS] event log matches TPM
+  [PASS] all measured software known-good
+VERDICT: NOT TRUSTED

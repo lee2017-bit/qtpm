@@ -1,0 +1,398 @@
+
+==== qtpm K1 TCG recon  2026-11-15T00:10:04+09:00
+
+==== A. TCG/TPM files in the installed SDP
+$QNX_TARGET/aarch64le/lib/dll/tabrm_rm_mod_intel.so
+$QNX_TARGET/aarch64le/lib/dll/tabrm_rm_mod_intel.so.sym
+$QNX_TARGET/aarch64le/lib/libtcti_tabrm.so
+$QNX_TARGET/aarch64le/lib/libtcti_tabrm.so.1
+$QNX_TARGET/aarch64le/lib/libtcti_tabrm.so.1.sym
+$QNX_TARGET/aarch64le/lib/libtss2_helper.so
+$QNX_TARGET/aarch64le/lib/libtss2_helper.so.1
+$QNX_TARGET/aarch64le/lib/libtss2_helper.so.1.sym
+$QNX_TARGET/aarch64le/sbin/tabrm
+$QNX_TARGET/aarch64le/sbin/tabrm.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_activatecredential
+$QNX_TARGET/aarch64le/usr/bin/tpm2_activatecredential.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certify
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certify.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certifyX509certutil
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certifyX509certutil.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certifycreation
+$QNX_TARGET/aarch64le/usr/bin/tpm2_certifycreation.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changeauth
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changeauth.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changeeps
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changeeps.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changepps
+$QNX_TARGET/aarch64le/usr/bin/tpm2_changepps.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_checkquote
+$QNX_TARGET/aarch64le/usr/bin/tpm2_checkquote.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clear
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clear.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clearcontrol
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clearcontrol.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clockrateadjust
+$QNX_TARGET/aarch64le/usr/bin/tpm2_clockrateadjust.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_commit
+$QNX_TARGET/aarch64le/usr/bin/tpm2_commit.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_create
+$QNX_TARGET/aarch64le/usr/bin/tpm2_create.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createak
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createak.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createek
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createek.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createpolicy
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createpolicy.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createprimary
+$QNX_TARGET/aarch64le/usr/bin/tpm2_createprimary.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_dictionarylockout
+$QNX_TARGET/aarch64le/usr/bin/tpm2_dictionarylockout.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_duplicate
+$QNX_TARGET/aarch64le/usr/bin/tpm2_duplicate.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecdhkeygen
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecdhkeygen.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecdhzgen
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecdhzgen.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecephemeral
+$QNX_TARGET/aarch64le/usr/bin/tpm2_ecephemeral.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_encryptdecrypt
+$QNX_TARGET/aarch64le/usr/bin/tpm2_encryptdecrypt.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_eventlog
+$QNX_TARGET/aarch64le/usr/bin/tpm2_eventlog.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_evictcontrol
+$QNX_TARGET/aarch64le/usr/bin/tpm2_evictcontrol.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_flushcontext
+$QNX_TARGET/aarch64le/usr/bin/tpm2_flushcontext.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getcap
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getcap.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getcommandauditdigest
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getcommandauditdigest.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_geteccparameters
+$QNX_TARGET/aarch64le/usr/bin/tpm2_geteccparameters.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getekcertificate
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getekcertificate.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getpolicydigest
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getpolicydigest.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getrandom
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getrandom.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getsessionauditdigest
+$QNX_TARGET/aarch64le/usr/bin/tpm2_getsessionauditdigest.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_gettestresult
+$QNX_TARGET/aarch64le/usr/bin/tpm2_gettestresult.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_gettime
+$QNX_TARGET/aarch64le/usr/bin/tpm2_gettime.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hash
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hash.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hierarchycontrol
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hierarchycontrol.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hmac
+$QNX_TARGET/aarch64le/usr/bin/tpm2_hmac.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_import
+$QNX_TARGET/aarch64le/usr/bin/tpm2_import.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_incrementalselftest
+$QNX_TARGET/aarch64le/usr/bin/tpm2_incrementalselftest.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_load
+$QNX_TARGET/aarch64le/usr/bin/tpm2_load.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_loadexternal
+$QNX_TARGET/aarch64le/usr/bin/tpm2_loadexternal.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_makecredential
+$QNX_TARGET/aarch64le/usr/bin/tpm2_makecredential.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvcertify
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvcertify.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvdefine
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvdefine.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvextend
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvextend.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvincrement
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvincrement.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvread
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvread.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvreadlock
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvreadlock.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvreadpublic
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvreadpublic.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvsetbits
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvsetbits.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvundefine
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvundefine.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvwrite
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvwrite.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvwritelock
+$QNX_TARGET/aarch64le/usr/bin/tpm2_nvwritelock.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrallocate
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrallocate.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrevent
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrevent.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrextend
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrextend.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrread
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrread.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrreset
+$QNX_TARGET/aarch64le/usr/bin/tpm2_pcrreset.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthorize
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthorize.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthorizenv
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthorizenv.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthvalue
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyauthvalue.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycommandcode
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycommandcode.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycountertimer
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycountertimer.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycphash
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policycphash.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyduplicationselect
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyduplicationselect.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policylocality
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policylocality.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynamehash
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynamehash.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynv
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynv.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynvwritten
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policynvwritten.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyor
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyor.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policypassword
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policypassword.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policypcr
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policypcr.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyrestart
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyrestart.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policysecret
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policysecret.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policysigned
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policysigned.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policytemplate
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policytemplate.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyticket
+$QNX_TARGET/aarch64le/usr/bin/tpm2_policyticket.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_print
+$QNX_TARGET/aarch64le/usr/bin/tpm2_print.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_quote
+$QNX_TARGET/aarch64le/usr/bin/tpm2_quote.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rc_decode
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rc_decode.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_readclock
+$QNX_TARGET/aarch64le/usr/bin/tpm2_readclock.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_readpublic
+$QNX_TARGET/aarch64le/usr/bin/tpm2_readpublic.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rsadecrypt
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rsadecrypt.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rsaencrypt
+$QNX_TARGET/aarch64le/usr/bin/tpm2_rsaencrypt.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_selftest
+$QNX_TARGET/aarch64le/usr/bin/tpm2_selftest.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_send
+$QNX_TARGET/aarch64le/usr/bin/tpm2_send.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_sessionconfig
+$QNX_TARGET/aarch64le/usr/bin/tpm2_sessionconfig.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setclock
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setclock.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setcommandauditstatus
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setcommandauditstatus.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setprimarypolicy
+$QNX_TARGET/aarch64le/usr/bin/tpm2_setprimarypolicy.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_shutdown
+$QNX_TARGET/aarch64le/usr/bin/tpm2_shutdown.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_sign
+$QNX_TARGET/aarch64le/usr/bin/tpm2_sign.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_startauthsession
+$QNX_TARGET/aarch64le/usr/bin/tpm2_startauthsession.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_startup
+$QNX_TARGET/aarch64le/usr/bin/tpm2_startup.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_stirrandom
+$QNX_TARGET/aarch64le/usr/bin/tpm2_stirrandom.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_testparms
+$QNX_TARGET/aarch64le/usr/bin/tpm2_testparms.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_unseal
+$QNX_TARGET/aarch64le/usr/bin/tpm2_unseal.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_verifysignature
+$QNX_TARGET/aarch64le/usr/bin/tpm2_verifysignature.sym
+$QNX_TARGET/aarch64le/usr/bin/tpm2_zgen2phase
+$QNX_TARGET/aarch64le/usr/bin/tpm2_zgen2phase.sym
+$QNX_TARGET/aarch64le/usr/lib/libtss2-esys.so
+$QNX_TARGET/aarch64le/usr/lib/libtss2-esys.so.1
+$QNX_TARGET/aarch64le/usr/lib/libtss2-esys.so.1.sym
+$QNX_TARGET/aarch64le/usr/lib/libtss2-mu.so
+$QNX_TARGET/aarch64le/usr/lib/libtss2-mu.so.1
+$QNX_TARGET/aarch64le/usr/lib/libtss2-mu.so.1.sym
+$QNX_TARGET/aarch64le/usr/lib/libtss2-rc.so
+$QNX_TARGET/aarch64le/usr/lib/libtss2-rc.so.1
+$QNX_TARGET/aarch64le/usr/lib/libtss2-rc.so.1.sym
+$QNX_TARGET/aarch64le/usr/lib/libtss2-sys.so
+$QNX_TARGET/aarch64le/usr/lib/libtss2-sys.so.1
+$QNX_TARGET/aarch64le/usr/lib/libtss2-sys.so.1.sym
+$QNX_TARGET/aarch64le/usr/lib/libtss2-tctildr.so
+$QNX_TARGET/aarch64le/usr/lib/libtss2-tctildr.so.1
+$QNX_TARGET/aarch64le/usr/lib/libtss2-tctildr.so.1.sym
+$QNX_TARGET/etc/sample_tabrm.cfg
+$QNX_TARGET/etc/sample_tabrm_rm_module_intel.cfg
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.devctl/topic/chr/dcmd_chr_tcgetattr.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.devctl/topic/chr/dcmd_chr_tcgetpgrp.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.devctl/topic/chr/dcmd_chr_tcgetsid.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.devctl/topic/tc/tcgeta.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.devctl/topic/tc/tcgets.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/t/tcgetattr.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/t/tcgetpgrp.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/t/tcgetsid.html
+$QNX_TARGET/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/t/tcgetsize.html
+$QNX_TARGET/usr/include/tabrm
+$QNX_TARGET/usr/include/tabrm/tabrm_tcti.h
+$QNX_TARGET/usr/include/tss2
+$QNX_TARGET/usr/include/tss2/tss2_common.h
+$QNX_TARGET/usr/include/tss2/tss2_esys.h
+$QNX_TARGET/usr/include/tss2/tss2_mu.h
+$QNX_TARGET/usr/include/tss2/tss2_rc.h
+$QNX_TARGET/usr/include/tss2/tss2_sys.h
+$QNX_TARGET/usr/include/tss2/tss2_tcti.h
+$QNX_TARGET/usr/include/tss2/tss2_tctildr.h
+$QNX_TARGET/usr/include/tss2/tss2_tpm2_types.h
+$QNX_TARGET/usr/include/tss2_helper
+$QNX_TARGET/usr/include/tss2_helper/tpm2.h
+$QNX_TARGET/x86_64/lib/dll/tabrm_rm_mod_intel.so
+$QNX_TARGET/x86_64/lib/dll/tabrm_rm_mod_intel.so.sym
+$QNX_TARGET/x86_64/lib/libtcti_tabrm.so
+$QNX_TARGET/x86_64/lib/libtcti_tabrm.so.1
+$QNX_TARGET/x86_64/lib/libtcti_tabrm.so.1.sym
+$QNX_TARGET/x86_64/lib/libtss2_helper.so
+$QNX_TARGET/x86_64/lib/libtss2_helper.so.1
+$QNX_TARGET/x86_64/lib/libtss2_helper.so.1.sym
+$QNX_TARGET/x86_64/sbin/tabrm
+$QNX_TARGET/x86_64/sbin/tabrm.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_activatecredential
+$QNX_TARGET/x86_64/usr/bin/tpm2_activatecredential.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_certify
+$QNX_TARGET/x86_64/usr/bin/tpm2_certify.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_certifyX509certutil
+$QNX_TARGET/x86_64/usr/bin/tpm2_certifyX509certutil.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_certifycreation
+$QNX_TARGET/x86_64/usr/bin/tpm2_certifycreation.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_changeauth
+$QNX_TARGET/x86_64/usr/bin/tpm2_changeauth.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_changeeps
+$QNX_TARGET/x86_64/usr/bin/tpm2_changeeps.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_changepps
+$QNX_TARGET/x86_64/usr/bin/tpm2_changepps.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_checkquote
+$QNX_TARGET/x86_64/usr/bin/tpm2_checkquote.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_clear
+$QNX_TARGET/x86_64/usr/bin/tpm2_clear.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_clearcontrol
+$QNX_TARGET/x86_64/usr/bin/tpm2_clearcontrol.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_clockrateadjust
+$QNX_TARGET/x86_64/usr/bin/tpm2_clockrateadjust.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_commit
+$QNX_TARGET/x86_64/usr/bin/tpm2_commit.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_create
+$QNX_TARGET/x86_64/usr/bin/tpm2_create.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_createak
+$QNX_TARGET/x86_64/usr/bin/tpm2_createak.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_createek
+$QNX_TARGET/x86_64/usr/bin/tpm2_createek.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_createpolicy
+$QNX_TARGET/x86_64/usr/bin/tpm2_createpolicy.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_createprimary
+$QNX_TARGET/x86_64/usr/bin/tpm2_createprimary.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_dictionarylockout
+$QNX_TARGET/x86_64/usr/bin/tpm2_dictionarylockout.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_duplicate
+$QNX_TARGET/x86_64/usr/bin/tpm2_duplicate.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_ecdhkeygen
+$QNX_TARGET/x86_64/usr/bin/tpm2_ecdhkeygen.sym
+$QNX_TARGET/x86_64/usr/bin/tpm2_ecdhzgen
+count: 300
+~/.qnx:
+license
+qconfig
+qnx_env.ini
+swupdate
+
+
+Builtin options:
+--tcg=[yes|no|cmdline]
+ If yes, include TCG (Trusted Computing Group) related libraries and
+ services to support the use of a TPM (Trusted Platform Module). If cmdline,
+ also include utilities to enable configuration and control of the TPM from
+ the command line.
+
+ The default is no.
+
+
+
+Builtin options:
+--qfim=[yes|no]
+ If yes, include QFIM (QNX Framework for Integrity Measurement) libraries,
+ daemon and command line utility and launch the daemon at startup. Option
+ --tcg=yes or --tcg=cmdline is also required.
+
+ The default is no.
+
+
+==== B. image with --tcg=cmdline (qfim=no)
+output/build/system.build:357:### TCG (Trusted Computing Group)
+output/build/system.build:360:lib/libtcti_tpm_dev.so.1=lib/libtcti_tpm_dev.so.1
+output/build/system.build:361:bin/tabrmshare=sbin/tabrmshare
+output/build/ifs.build:204:### TCG (Trusted Computing Group)
+output/build/ifs.build:207:lib/libtcti_tabrm.so.1
+output/build/ifs.build:208:usr/lib/libibmtss.so.1
+output/build/ifs.build:209:usr/lib/libtss2-mu.so.1
+output/build/ifs.build:210:usr/lib/libtss2-sys.so.1
+output/build/ifs.build:211:usr/lib/libtss2-rc.so.1
+output/build/ifs.build:212:usr/lib/libtss2-esys.so.1
+output/build/ifs.build:213:usr/lib/libtss2-tctildr.so.1
+output/build/ifs.build:214:lib/libtss2_helper.so.1
+output/build/ifs.build:215:lib/dll/tabrm_rm_mod_intel.so
+output/build/ifs.build:216:usr/lib/libtcti_ibmswtpm2.so.1
+output/build/ifs.build:217:# This one would be used instead of the ibmswtpm2 when wanting to have tabrm
+output/build/ifs.build:218:# make use of the TPM driver framework, which would itself load the board
+output/build/ifs.build:219:# specific driver (e.g. tpm_mod_crb.so for CRB based TPM devices).
+output/build/ifs.build:220:#usr/lib/libtcti_tpm_driver_base.so.1
+output/build/ifs.build:221:# This one would be used in conjunction with the TPM driver framework for TPM
+output/build/ifs.build:223:#lib/dll/tpm_mod_crb.so
+output/build/ifs.build:224:sbin/tabrm
+output/build/ifs.build:226:[perms=0444] tabrm.cfg = {
+output/build/ifs.build:228:    "tcti_module_name":"libtcti_ibmswtpm2.so.1",
+output/build/ifs.build:229:    "rm_module_name":"tabrm_rm_mod_intel.so",
+output/build/ifs.build:235:        "nv_file_path_name":"/dev/shmem/tpmsim_nvram"
+output/build/startup.sh:24:echo "---> Starting TABRM"
+output/build/startup.sh:25: tabrm -U 40:40
+output/build/startup.sh:26:waitfor /dev/tpmrm0
+output/build/startup.sh:72: tabrmshare -U 42:42
+
+==== C. boot with a virtual TPM
+QTPM_K1_BEGIN
+uname: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- binaries
+/proc/boot/libtcti_tabrm.so.1
+/proc/boot/libtss2-esys.so.1
+/proc/boot/libtss2-mu.so.1
+/proc/boot/libtss2-rc.so.1
+/proc/boot/libtss2-sys.so.1
+/proc/boot/libtss2-tctildr.so.1
+/proc/boot/libtss2_helper.so.1
+/proc/boot/tabrm
+/proc/boot/tabrm.cfg
+/proc/boot/tabrm_rm_mod_intel.so
+/system/bin/qtpm
+--- processes
+--- /dev
+--- slog2
+Nov 14 15:10:09.531                    tabrm.61446                  low*     0  tabrm: config: config file: /proc/boot/tabrm.cfg [config.c(288)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: tcti module path: libtcti_ibmswtpm2.so.1 [config.c(290)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 15:10:09.534                    tabrm.61446                  low      0  tabrm: loading tcti module libtcti_ibmswtpm2.so.1 [cmd_handler.c(908)]
+Nov 14 15:10:09.537                    tabrm.61446                 high*     0  tss2_helper: Can't load TCTI module libtcti_ibmswtpm2.so.1 (Library cannot be found) [tcti.c(158)]
+Nov 14 15:10:09.537                    tabrm.61446                 high      0  tabrm: tcti module failed to initialize (TSS2_TCTI_IO_ERROR) [cmd_handler.c(913)]
+Nov 14 15:10:09.538                    tabrm.61446                 high      0  tabrm: failed to initialize command handler (50, Invalid exchange) [resmgr.c(203)]
+Nov 14 15:10:09.544                    tabrm.61446                 high      0  tabrm: resource manager initialization failed [resmgr.c(295)]
+Nov 14 15:10:09.549                    tabrm.61446                 high      0  tabrm: failed to initialize resource manager (50, Invalid exchange) [service.c(70)]
+--- qtpm next to the QNX stack
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+f15d9080fad964da
+QTPM_K1_END
+
+K1 DONE (this is recon, not pass/fail). Report: ~/qtpm-k0/k1-20261115-001004/k1_report.txt

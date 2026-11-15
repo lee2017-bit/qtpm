@@ -1,0 +1,184 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Loading security policy
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+---> Starting misc
+QTPM_K3_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_POLICY_ID policy id:f246a33b (immutable)
+QTPM_DIAG_BEGIN
+ls: /data/var/secpol/: No such file or directory
+-r-xr-xr-x  1 root root 24576 2026-11-14 14:44 /proc/boot/libsecpol.so.1
+-r-xr-xr-x  1 root root  6816 2026-11-14 17:21 /proc/boot/secpol.bin
+     pid tid name                start time 
+       1   1 procnto-smp-instr  Nov 14 17:21
+       1   2 procnto-smp-instr  Nov 14 17:21
+on -T devb_t__run: ok
+on -T slogger_t: ok
+on -T console_t: ok
+on -T qtpmd_t: ok
+on -T intruder_t: ok
+24
+QTPM_DIAG_END
+QTPM_CMD on -T qtpmd_t /system/bin/qtpmd -S -P -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: per-command secpol checks on (class qtpm, own type id 24, policy id 0xf246a33b)
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:21 /dev/tpm0
+QTPM_CMD on -T tabrm_qtpm_t /system/bin/tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev random 8
+7b2cacee13369dea
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 11 /proc/boot/secpol.bin /tmp/ev.jsonl
+measured /proc/boot/secpol.bin into PCR 11: a2ee86b285f128851192afd66965272f6f63c14d861f94a7557cfdeda9ae1297
+
+QTPM_RC 0
+QTPM_CMD attest quote
+QTPM_RC 0
+QTPM_EV_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+{"pcr":11,"digest":"a2ee86b285f128851192afd66965272f6f63c14d861f94a7557cfdeda9ae1297","name":"/proc/boot/secpol.bin"}
+QTPM_EV_END
+QTPM_CMD on -T tpmtool_t /system/bin/tpm2_getrandom --hex 8
+fae271037090a57e
+QTPM_RC 0
+QTPM_INTRUDER_UID uid=0(root) gid=0(root) groups=0(root)
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t tis random 8
+40b1e89719df5ba1
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev random 8
+f8171869c1651acd
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD intruder quote
+
+QTPM_RC 0
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "44aab53785408f8a5e91e0b78f13af88305d35691e6297f0878b973e0a8dc3bc", "y": "55a63b3f4e6d5f5390cc6808a26cfc15ff5d63375d44891f24f1f62ccc6f8399", "name": "000bae08272b358836ab1e24715379e9d931dbbc38f9a86536e0decce14c12721446"},
+  "nonce": "86e6eb0309caa46a508a1e29b15cd4e5",
+  "pcr_mask": 3072,
+  "attest": "ff54434780180022000b2346248fdb1549a347f44b01e4455ac2f4ca589f5508b74ad41f1dc5fc094cd9001086e6eb0309caa46a508a1e29b15cd4e50000000000005d9a000000010000000001201910230016363600000001000b03000c0000208c9a28caf8706af4f6f7cc716f6ff8f25c99aa25b951bb5de06c2c2db318b147",
+  "sig_r": "7d45c74e481bca3bcabf2d9b9cbf57da3bf00a8802e95cbbfcfa5e8d88273766",
+  "sig_s": "7da324595eeccbf088b707b99a77df25251097b881a42ef733c4731b8f607251"
+}
+QTPM_QUOTE_END
+QTPM_QTPMD_SLOG_BEGIN
+QTPM_QTPMD_SLOG_END
+QTPM_K3_END
+QTPM_K3_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_POLICY_ID policy id:f246a33b (immutable)
+QTPM_DIAG_BEGIN
+ls: /data/var/secpol/: No such file or directory
+-r-xr-xr-x  1 root root 24576 2026-11-14 14:44 /proc/boot/libsecpol.so.1
+-r-xr-xr-x  1 root root  6816 2026-11-14 17:21 /proc/boot/secpol.bin
+     pid tid name                start time 
+       1   1 procnto-smp-instr  Nov 14 17:21
+       1   2 procnto-smp-instr  Nov 14 17:21
+on -T devb_t__run: ok
+on -T slogger_t: ok
+on -T console_t: ok
+on -T qtpmd_t: ok
+on -T intruder_t: ok
+24
+QTPM_DIAG_END
+QTPM_CMD on -T qtpmd_t /system/bin/qtpmd -S -P -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: per-command secpol checks on (class qtpm, own type id 24, policy id 0xf246a33b)
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:21 /dev/tpm0
+QTPM_CMD on -T tabrm_qtpm_t /system/bin/tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev random 8
+7b2cacee13369dea
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 11 /proc/boot/secpol.bin /tmp/ev.jsonl
+measured /proc/boot/secpol.bin into PCR 11: a2ee86b285f128851192afd66965272f6f63c14d861f94a7557cfdeda9ae1297
+
+QTPM_RC 0
+QTPM_CMD attest quote
+QTPM_RC 0
+QTPM_EV_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+{"pcr":11,"digest":"a2ee86b285f128851192afd66965272f6f63c14d861f94a7557cfdeda9ae1297","name":"/proc/boot/secpol.bin"}
+QTPM_EV_END
+QTPM_CMD on -T tpmtool_t /system/bin/tpm2_getrandom --hex 8
+fae271037090a57e
+QTPM_RC 0
+QTPM_INTRUDER_UID uid=0(root) gid=0(root) groups=0(root)
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t tis random 8
+40b1e89719df5ba1
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev random 8
+f8171869c1651acd
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD intruder quote
+
+QTPM_RC 0
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "44aab53785408f8a5e91e0b78f13af88305d35691e6297f0878b973e0a8dc3bc", "y": "55a63b3f4e6d5f5390cc6808a26cfc15ff5d63375d44891f24f1f62ccc6f8399", "name": "000bae08272b358836ab1e24715379e9d931dbbc38f9a86536e0decce14c12721446"},
+  "nonce": "86e6eb0309caa46a508a1e29b15cd4e5",
+  "pcr_mask": 3072,
+  "attest": "ff54434780180022000b2346248fdb1549a347f44b01e4455ac2f4ca589f5508b74ad41f1dc5fc094cd9001086e6eb0309caa46a508a1e29b15cd4e50000000000005d9a000000010000000001201910230016363600000001000b03000c0000208c9a28caf8706af4f6f7cc716f6ff8f25c99aa25b951bb5de06c2c2db318b147",
+  "sig_r": "7d45c74e481bca3bcabf2d9b9cbf57da3bf00a8802e95cbbfcfa5e8d88273766",
+  "sig_s": "7da324595eeccbf088b707b99a77df25251097b881a42ef733c4731b8f607251"
+}
+QTPM_QUOTE_END
+QTPM_QTPMD_SLOG_BEGIN
+QTPM_QTPMD_SLOG_END
+QTPM_K3_END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:24
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

@@ -1,0 +1,128 @@
+
+######## Build qtpm for QNX 8.0 with the SDP toolchain (qcc, x86_64)
+$ make CC="qcc -Vgcc_ntox86_64" OUT=build/qnx-x86_64
+build/qnx-x86_64/qtpmd:                ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2
+build/qnx-x86_64/libtss2-tcti-qtpm.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked
+
+######## Build the QNX image (mkqnximage) with qtpm and QNX's TPM stack (tabrm, tpm2-tools)
+$ mkqnximage --build   (snippets: data_files.custom data_files.qtpm ifs_files.custom ifs_start.custom post_start.custom post_start.qtpmdemo profile.custom system_files.custom system_files.qtpm )
+
+######## Boot QNX 8.0 in QEMU with a TPM 2.0 (swtpm on QEMU's tpm-tis device)
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+
+[QNX] QNX 8.0 is up. A TPM 2.0 sits on the TIS interface at 0xFED40000.
+qnx# uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+[QNX] Start qtpmd: the TPM driver, a QNX resource manager at /dev/tpm0 (then it gives up root).
+qnx# qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+[QNX] Start QNX's own TPM broker, tabrm, on top of qtpm (standard TCTI libtss2-tcti-qtpm.so).
+qnx# tabrm -C /system/etc/tabrm_qtpm.cfg
+qnx# ls -l /dev/tpm0 /dev/tpmrm0
+crw-rw----  1 root 40   0,   1 2026-11-15 03:45 /dev/tpm0
+nr--r--r--  1 root root      0 2026-11-15 03:45 /dev/tpmrm0
+qnx# pidin -F '%a %U %N' | grep -E 'qtpmd|tabrm'
+  376852         98 qtpmd             
+  565270         40 tabrm             
+
+[QNX] QNX's tpm2-tools now reach the TPM: tpm2-tools -> tabrm -> qtpmd -> TPM.
+qnx# tpm2_getrandom --hex 16
+a971f1c0f87701e4e772f17ea96ccc69
+
+[QNX] The controller loads its control logic. qtpm measures it into PCR10 (extend-only).
+qnx# cat /data/qtpm/app.bin
+controller-logic v1: max speed 0.50 m/s
+qnx# qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+[QNX] Factory step: seal the network key to this PCR10 value (QNX tpm2-tools through tabrm).
+qnx# tpm2_createprimary -Q -C o -G ecc -c /tmp/prim.ctx
+qnx# tpm2_pcrread -Q -o /tmp/pcr10.bin sha256:10
+qnx# tpm2_createpolicy -Q --policy-pcr -l sha256:10 -f /tmp/pcr10.bin -L /tmp/pcr10.policy
+qnx# tpm2_create -Q -C /tmp/prim.ctx -L /tmp/pcr10.policy -i /tmp/netkey -u /tmp/seal.pub -r /tmp/seal.priv
+qnx# tpm2_load -Q -C /tmp/prim.ctx -u /tmp/seal.pub -r /tmp/seal.priv -c /tmp/seal.ctx
+
+[QNX] Normal start-up: the TPM releases the network key.
+qnx# tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+factory-net-psk-7f3a91c2
+
+[QNX] Operator challenge 1: the TPM signs PCR10 together with the operator's nonce.
+qnx# qtpm -t dev quote 66292021ae472e825bfd585c03f2381f 10 > /tmp/q1.json
+(signed quote: 738 bytes)
+
+[QNX] ATTACK: the control logic is replaced (max speed 0.50 -> 5.00 m/s) and started.
+qnx# cat /data/qtpm/app_v2.bin
+controller-logic v2: max speed 5.00 m/s
+qnx# qtpm -t dev measure 10 /data/qtpm/app_v2.bin /tmp/ev.jsonl
+measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f
+
+[QNX] The TPM now refuses to release the network key.
+qnx# tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+(exit status 1)
+
+[QNX] Operator challenge 2.
+qnx# qtpm -t dev quote 12678a926d43ad4fa5ccbe77afe07de8 10 > /tmp/q2.json
+(signed quote: 738 bytes)
+(QNX boot + steps: 31s)
+
+######## Operator PC: check the answers with the verifier (verifier/qtpm_verify.py)
+(enrolled this device's TPM attestation key; known-good software = controller-logic v1)
+
+-- answer 1 (before the attack)
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [PASS] fresh (nonce)
+  [PASS] event log matches TPM
+  [PASS] all measured software known-good
+VERDICT: TRUSTED
+
+-- answer 2 (after the attack)
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [PASS] fresh (nonce)
+  [PASS] event log matches TPM
+  [FAIL] all measured software known-good — unknown /data/qtpm/app_v2.bin (02e4358826af...)
+VERDICT: NOT TRUSTED
+
+-- answer 2 with a forged log (attack hidden)
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [PASS] fresh (nonce)
+  [FAIL] event log matches TPM — log does not replay to the signed PCR digest (log edited or incomplete)
+  [PASS] all measured software known-good
+VERDICT: NOT TRUSTED
+
+DEMO RESULT: as expected - key released before the attack, refused after (0x99D); verifier TRUSTED, NOT TRUSTED, NOT TRUSTED
+Logs: ~/qtpm-k0/demo-20261115-124453

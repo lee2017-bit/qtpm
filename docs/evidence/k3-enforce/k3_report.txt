@@ -1,0 +1,119 @@
+
+==== qtpm K3 secpol, phase enforce  2026-11-15T02:20:48+09:00
+
+==== image (--secpol=secure --policy=~/qtpm-k0/secpol/enforce.pol)
+
+==== boot
+qemu-system-x86_64: terminating on signal 15 from pid 24711 (bash)
+boot+test took 29s
+QTPM_K3_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_POLICY_ID policy id:9266935a (immutable)
+QTPM_DIAG_BEGIN
+ls: /data/var/secpol/: No such file or directory
+-r-xr-xr-x  1 root root 24576 2026-11-14 14:44 /proc/boot/libsecpol.so.1
+-r-xr-xr-x  1 root root  6880 2026-11-14 17:20 /proc/boot/secpol.bin
+     pid tid name                start time 
+       1   1 procnto-smp-instr  Nov 14 17:20
+       1   2 procnto-smp-instr  Nov 14 17:20
+on -T devb_t__run: ok
+on -T slogger_t: ok
+on -T console_t: ok
+on -T qtpmd_t: ok
+on -T intruder_t: ok
+24
+QTPM_DIAG_END
+QTPM_CMD on -T qtpmd_t /system/bin/qtpmd -S -P -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: per-command secpol checks on (class qtpm, own type id 24, policy id 0x9266935a)
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, set by policy, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:21 /dev/tpm0
+QTPM_CMD on -T tabrm_qtpm_t /system/bin/tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev random 8
+06be58d6e2744dd6
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 11 /proc/boot/secpol.bin /tmp/ev.jsonl
+measured /proc/boot/secpol.bin into PCR 11: 85bf3aa8b1fc1de931c83895541f58d5d760ff83008acce8598716de9d3c1bda
+
+QTPM_RC 0
+QTPM_CMD attest quote
+QTPM_RC 0
+QTPM_EV_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+{"pcr":11,"digest":"85bf3aa8b1fc1de931c83895541f58d5d760ff83008acce8598716de9d3c1bda","name":"/proc/boot/secpol.bin"}
+QTPM_EV_END
+QTPM_CMD on -T tpmtool_t /system/bin/tpm2_getrandom --hex 8
+7787d8470c50431a
+QTPM_RC 0
+QTPM_INTRUDER_UID uid=0(root) gid=0(root) groups=0(root)
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t tis random 8
+qtpm: open transport: permission denied
+
+QTPM_RC 1
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev random 8
+342693a3559b8d0a
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin
+qtpmd: pid 671766 cc 0x182 denied by policy (qtpm:extend)
+qtpm: PCR_Extend: permission denied
+
+QTPM_RC 1
+QTPM_CMD intruder quote
+qtpmd: pid 684054 cc 0x158 denied by policy (qtpm:quote)
+qtpm: Quote: permission denied
+
+QTPM_RC 1
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "5006b0a8f56e5e662b71f288ce562679e3e1efbbbad59059b095927f57008d33", "y": "72c292382b2da933dd6a3305cfde2dd70a7ba401f2f975d636a8c58a8481ce2e", "name": "000b172c695488a66d7bf563d516e445c849a433aa46ad2de8c584c0d2b7161f97b5"},
+  "nonce": "f7ba99abd6b91d756cebb593e9a97010",
+  "pcr_mask": 3072,
+  "attest": "ff54434780180022000b644c714c3255bad9eb42f54bd422708377519a3d05fbaeff5f2468db5160cd970010f7ba99abd6b91d756cebb593e9a970100000000000005d94000000010000000001201910230016363600000001000b03000c0000201a10e1ab2a325c693f383b5cb309a1f78aa3027ca0ee258cf1f7ace505dc607b",
+  "sig_r": "56509fbfa43e2e8e79f454cb280ff1561a9110872937c3bb3547a214652049b8",
+  "sig_s": "a7b86491fc5757e71d9bbd2642845f92e63a651c0d6e8f2de6d020b987753178"
+}
+QTPM_QUOTE_END
+QTPM_QTPMD_SLOG_BEGIN
+QTPM_QTPMD_SLOG_END
+QTPM_K3_END
+
+==== verdict (secure mode)
+ok    policy loaded (secure mode, policy id != 0)
+ok    qtpmd_t: maps TIS, serves /dev/tpm0
+ok    /dev/tpm0 owner/mode set by policy mount_point
+ok    tabrm_qtpm_t: QNX broker on /dev/tpm0
+ok    attest_t: GetRandom
+ok    attest_t: measure (PCR_Extend)
+ok    attest_t: quote
+ok    tpmtool_t: tpm2_getrandom through tabrm
+ok    intruder_t is root
+ok    intruder_t: raw TIS mapping refused
+ok    intruder_t: GetRandom via /dev/tpm0 allowed (use)
+ok    intruder_t: PCR_Extend refused by qtpmd
+ok    intruder_t: Quote refused by qtpmd
+  log: qtpmd: pid 671766 cc 0x182 denied by policy (qtpm:extend)
+  log: qtpmd: pid 684054 cc 0x158 denied by policy (qtpm:quote)
+    boot counter: resetCount=1 restartCount=0
+    [PASS] enrolled device key
+    [PASS] TPM signature
+    [PASS] quote structure
+    [PASS] signer name
+    [PASS] fresh (nonce)
+    [PASS] event log matches TPM
+    [PASS] all measured software known-good
+  VERDICT: TRUSTED
+ok    verifier: app + strict policy measured -> TRUSTED
+
+K3 RESULT: PASS (14/14)
+Report: ~/qtpm-k0/k3-enforce-20261115-022048/k3_report.txt

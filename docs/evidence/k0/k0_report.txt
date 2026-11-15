@@ -1,0 +1,112 @@
+
+==== qtpm K0 check  2026-11-14T23:49:36+09:00  src=~/qtpm  work=~/qtpm-k0
+
+==== 1. preflight
+Linux <host> 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+QNX_HOST=~/qnx800/host/linux/x86_64  QNX_TARGET=~/qnx800/target/qnx
+cc: targets available in ~/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)
+TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
+KVM: not available -> TCG (slower, still fine)
+/dev/sdd       1007G   11G  946G   2% /
+
+==== 2. host regression (Linux build + attestation scenarios)
+ALL SCENARIOS AS EXPECTED
+
+==== 3. QNX build (qcc -Vgcc_ntox86_64)
+mkdir -p build/qnx-x86_64
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/tpm2_cmds.c -o build/qnx-x86_64/tpm2_cmds.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/tis.c -o build/qnx-x86_64/tis.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/regs_mmio.c -o build/qnx-x86_64/regs_mmio.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/sha256.c -o build/qnx-x86_64/sha256.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/transport_swtpm.c -o build/qnx-x86_64/transport_swtpm.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude tools/qtpm.c build/qnx-x86_64/tpm2_cmds.o build/qnx-x86_64/tis.o build/qnx-x86_64/regs_mmio.o build/qnx-x86_64/sha256.o build/qnx-x86_64/transport_swtpm.o -o build/qnx-x86_64/qtpm -lsocket
+~/qtpm/build/qnx-x86_64/qtpm: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=8a7df1b9494b2198bee5a4879d9ed7fe, with debug_info, not stripped
+
+==== 4. QNX QEMU image (mkqnximage)
+  total 32
+  drwxr-xr-x 2 user user 4096 Nov 14 23:49 .
+  drwxr-xr-x 6 user user 4096 Nov 14 23:49 ..
+  -rw-r--r-- 1 user user   98 Nov 14 23:49 data_files.custom
+  -rw-r--r-- 1 user user   86 Nov 14 23:49 ifs_files.custom
+  -rw-r--r-- 1 user user  125 Nov 14 23:49 ifs_start.custom
+  -rw-r--r-- 1 user user  664 Nov 14 23:49 post_start.custom
+  -rw-r--r-- 1 user user   83 Nov 14 23:49 profile.custom
+  -rw-r--r-- 1 user user  102 Nov 14 23:49 system_files.custom
+  snippet used in: output/build/system.build
+  snippet used in: output/build/data.build
+  snippet used in: output/build/post_startup.sh
+  total 176424
+  drwxr-xr-x 5 user user      4096 Nov 14 23:49 .
+  drwxr-xr-x 4 user user      4096 Nov 14 23:49 ..
+  drwxr-xr-x 2 user user      4096 Nov 14 23:49 build
+  -rw-r--r-- 1 user user       269 Nov 14 23:49 di.params
+  -rw-r--r-- 1 user user 157266432 Nov 14 23:49 disk-qemu
+  -rw-r--r-- 1 user user       169 Nov 14 23:49 disk-qemu.vmdk
+  -rw-r--r-- 1 user user         0 Nov 14 23:49 diskimage.out
+  -rw-r--r-- 1 user user  10931168 Nov 14 23:49 ifs.bin
+  drwxr-xr-x 2 user user      4096 Nov 14 23:49 inc
+  drwxr-xr-x 2 user user      4096 Nov 14 23:49 option_files
+  -rw-r--r-- 1 user user      2541 Nov 14 23:49 options
+  -rwxr-xr-x 1 user user  12419152 Nov 14 23:49 procnto-smp-instr.sym
+kernel=output/ifs.bin disk=output/disk-qemu.vmdk
+
+==== 5. boot QNX with a virtual TPM (swtpm + tpm-tis), timeout 900s
+qemu-system-x86_64 -accel tcg -cpu max -m 1G -smp 2 -kernel ~/qtpm-k0/img/output/ifs.bin  -drive file=~/qtpm-k0/img/output/disk-qemu.vmdk,if=ide,id=drv0  -netdev user,id=net0 -device virtio-net-pci,netdev=net0  -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0  -chardev socket,id=chrtpm,path=sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0  -display none -monitor none -serial file:~/qtpm-k0/run/serial.log -no-reboot 
+boot+test took 8s
+
+==== 6. verdict
+info: TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+info=ok startup=ok random=ok quote=present
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_BIN /system/bin/qtpm
+QTPM_CMD qtpm -t tis info
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+QTPM_RC 0
+QTPM_CMD qtpm -t tis startup
+TPM started and self-tested (tis)
+QTPM_RC 0
+QTPM_CMD qtpm -t tis random 16
+b8eb558b83d42e9f9d2bb9d9f1adaa68
+QTPM_RC 0
+QTPM_CMD qtpm -t tis pcrread 10
+0000000000000000000000000000000000000000000000000000000000000000
+QTPM_RC 0
+QTPM_CMD qtpm -t tis measure 10 /data/qtpm/app.bin /tmp/qtpm_events.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+QTPM_RC 0
+QTPM_CMD qtpm -t tis quote 18609b6487d57c63bfa57bf0d96fa301 10
+QTPM_RC 0
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "399bc43b3fc97aa0c3dfac573e69c7ce88d60cf9fd6c96580799a90bbf85cc0c", "y": "b65c4267c04ba7b24f0d5c09ac733bdc4e6494ecfbb3b97588071e862a280183", "name": "000ba09b5e046917b4bae872a823cbd2ba785c2c1526af0c26ec971b3905e6ad5e8b"},
+  "nonce": "18609b6487d57c63bfa57bf0d96fa301",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b2627a542d92725a1bf1def365a0aed7c22ef78ba1fef6682c252dc6c415e906f001018609b6487d57c63bfa57bf0d96fa30100000000000012e3000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "b64bbd83f88ad53c462538d68542d4ba3291ec7d359e06f767f4ebd486c63158",
+  "sig_s": "6f8838d90341e4f7206b761aa7fb903133e419f007395f57ec53c53b00a8dc51"
+}
+QTPM_QUOTE_END
+QTPM_EVENTS_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EVENTS_END
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [PASS] fresh (nonce)
+  [PASS] event log matches TPM
+  [PASS] all measured software known-good
+VERDICT: TRUSTED
+guest OS: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+K0 RESULT: PASS  (info/startup/random worked on QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64; quote verification: VERDICT: TRUSTED)
+Report: ~/qtpm-k0/report-20261114-234936/k0_report.txt
+qemu-system-x86_64: terminating on signal 15 from pid 20491 (bash)
+qemu-system-x86_64: tpm-emulator: Could not cleanly shutdown the TPM: Input/output error

@@ -1,0 +1,92 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+QTPM_K0_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_BIN /system/bin/qtpm
+QTPM_CMD qtpm -t tis info
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+QTPM_RC 0
+QTPM_CMD qtpm -t tis startup
+TPM started and self-tested (tis)
+QTPM_RC 0
+QTPM_CMD qtpm -t tis random 16
+b8eb558b83d42e9f9d2bb9d9f1adaa68
+QTPM_RC 0
+QTPM_CMD qtpm -t tis pcrread 10
+0000000000000000000000000000000000000000000000000000000000000000
+QTPM_RC 0
+QTPM_CMD qtpm -t tis measure 10 /data/qtpm/app.bin /tmp/qtpm_events.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+QTPM_RC 0
+QTPM_CMD qtpm -t tis quote 18609b6487d57c63bfa57bf0d96fa301 10
+QTPM_RC 0
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "399bc43b3fc97aa0c3dfac573e69c7ce88d60cf9fd6c96580799a90bbf85cc0c", "y": "b65c4267c04ba7b24f0d5c09ac733bdc4e6494ecfbb3b97588071e862a280183", "name": "000ba09b5e046917b4bae872a823cbd2ba785c2c1526af0c26ec971b3905e6ad5e8b"},
+  "nonce": "18609b6487d57c63bfa57bf0d96fa301",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b2627a542d92725a1bf1def365a0aed7c22ef78ba1fef6682c252dc6c415e906f001018609b6487d57c63bfa57bf0d96fa30100000000000012e3000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "b64bbd83f88ad53c462538d68542d4ba3291ec7d359e06f767f4ebd486c63158",
+  "sig_s": "6f8838d90341e4f7206b761aa7fb903133e419f007395f57ec53c53b00a8dc51"
+}
+QTPM_QUOTE_END
+QTPM_EVENTS_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EVENTS_END
+QTPM_K0_END
+QTPM_K0_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_BIN /system/bin/qtpm
+QTPM_CMD qtpm -t tis info
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+QTPM_RC 0
+QTPM_CMD qtpm -t tis startup
+TPM started and self-tested (tis)
+QTPM_RC 0
+QTPM_CMD qtpm -t tis random 16
+b8eb558b83d42e9f9d2bb9d9f1adaa68
+QTPM_RC 0
+QTPM_CMD qtpm -t tis pcrread 10
+0000000000000000000000000000000000000000000000000000000000000000
+QTPM_RC 0
+QTPM_CMD qtpm -t tis measure 10 /data/qtpm/app.bin /tmp/qtpm_events.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+QTPM_RC 0
+QTPM_CMD qtpm -t tis quote 18609b6487d57c63bfa57bf0d96fa301 10
+QTPM_RC 0
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "399bc43b3fc97aa0c3dfac573e69c7ce88d60cf9fd6c96580799a90bbf85cc0c", "y": "b65c4267c04ba7b24f0d5c09ac733bdc4e6494ecfbb3b97588071e862a280183", "name": "000ba09b5e046917b4bae872a823cbd2ba785c2c1526af0c26ec971b3905e6ad5e8b"},
+  "nonce": "18609b6487d57c63bfa57bf0d96fa301",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b2627a542d92725a1bf1def365a0aed7c22ef78ba1fef6682c252dc6c415e906f001018609b6487d57c63bfa57bf0d96fa30100000000000012e3000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "b64bbd83f88ad53c462538d68542d4ba3291ec7d359e06f767f4ebd486c63158",
+  "sig_s": "6f8838d90341e4f7206b761aa7fb903133e419f007395f57ec53c53b00a8dc51"
+}
+QTPM_QUOTE_END
+QTPM_EVENTS_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EVENTS_END
+QTPM_K0_END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

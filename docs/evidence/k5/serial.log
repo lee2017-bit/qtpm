@@ -1,0 +1,544 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+QTPM_K5_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_CMD qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:19 /dev/tpm0
+QTPM_CMD tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_TABRM_DEV nr--r--r--  1 root root 0 2026-11-14 17:19 /dev/tpmrm0
+QTPM_PIDIN
+  303124         98  282643 323605 344086 344087 qtpmd             
+  323605         40  282643 303124 344086 344087 tabrm             
+QTPM_CMD tpm2_getrandom --hex 16
+04b8a52cc4b8107f4327618934f96146
+QTPM_RC 0
+QTPM_CMD tpm2_pcrread sha256:4,10
+  sha256:
+    4 : 0x1EB9AA21337CC1FA31CE5F56900D7BF59B9DDA366823095AED06544CAA2557CA
+    10: 0x0000000000000000000000000000000000000000000000000000000000000000
+
+QTPM_RC 0
+QTPM_CMD tpm2_getcap properties-fixed
+TPM2_PT_FAMILY_INDICATOR:
+  raw: 0x322E3000
+  value: "2.0"
+TPM2_PT_LEVEL:
+  raw: 0
+TPM2_PT_REVISION:
+  raw: 0xA4
+  value: 1.64
+TPM2_PT_DAY_OF_YEAR:
+  raw: 0x4B
+TPM2_PT_YEAR:
+  raw: 0x7E5
+TPM2_PT_MANUFACTURER:
+  raw: 0x49424D00
+  value: "IBM"
+TPM2_PT_VENDOR_STRING_1:
+  raw: 0x53572020
+  value: "SW"
+TPM2_PT_VENDOR_STRING_2:
+  raw: 0x2054504D
+  value: "TPM"
+TPM2_PT_VENDOR_STRING_3:
+  raw: 0x0
+  value: ""
+TPM2_PT_VENDOR_STRING_4:
+  raw: 0x0
+  value: ""
+TPM2_PT_VENDOR_TPM_TYPE:
+  raw: 0x1
+TPM2_PT_FIRMWARE_VERSION_1:
+  raw: 0x20191023
+TPM2_PT_FIRMWARE_VERSION_2:
+  raw: 0x163636
+TPM2_PT_INPUT_BUFFER:
+  raw: 0x400
+TPM2_PT_HR_TRANSIENT_MIN:
+  raw: 0x3
+TPM2_PT_HR_PERSISTENT_MIN:
+  raw: 0x7
+TPM2_PT_HR_LOADED_MIN:
+  raw: 0x3
+TPM2_PT_ACTIVE_SESSIONS_MAX:
+  raw: 0x40
+TPM2_PT_PCR_COUNT:
+  raw: 0x18
+TPM2_PT_PCR_SELECT_MIN:
+  raw: 0x3
+TPM2_PT_CONTEXT_GAP_MAX:
+  raw: 0xFFFFFFFF
+TPM2_PT_NV_COUNTERS_MAX:
+  raw: 0x0
+TPM2_PT_NV_INDEX_MAX:
+  raw: 0x800
+TPM2_PT_MEMORY:
+  raw: 0x6
+TPM2_PT_CLOCK_UPDATE:
+  raw: 0x1000
+TPM2_PT_CONTEXT_HASH:
+  raw: 0xD
+TPM2_PT_CONTEXT_SYM:
+  raw: 0x6
+TPM2_PT_CONTEXT_SYM_SIZE:
+  raw: 0x100
+TPM2_PT_ORDERLY_COUNT:
+  raw: 0xFF
+TPM2_PT_MAX_COMMAND_SIZE:
+  raw: 0x1000
+TPM2_PT_MAX_RESPONSE_SIZE:
+  raw: 0x1000
+TPM2_PT_MAX_DIGEST:
+  raw: 0x40
+TPM2_PT_MAX_OBJECT_CONTEXT:
+  raw: 0xA84
+TPM2_PT_MAX_SESSION_CONTEXT:
+  raw: 0x194
+TPM2_PT_PS_FAMILY_INDICATOR:
+  raw: 0x322E3000
+TPM2_PT_PS_LEVEL:
+  raw: 0x0
+TPM2_PT_PS_REVISION:
+  raw: 0xA4
+TPM2_PT_PS_DAY_OF_YEAR:
+  raw: 0x4B
+TPM2_PT_PS_YEAR:
+  raw: 0x7E5
+TPM2_PT_SPLIT_MAX:
+  raw: 0x80
+TPM2_PT_TOTAL_COMMANDS:
+  raw: 0x6E
+TPM2_PT_LIBRARY_COMMANDS:
+  raw: 0x6E
+TPM2_PT_VENDOR_COMMANDS:
+  raw: 0x0
+TPM2_PT_NV_BUFFER_MAX:
+  raw: 0x400
+TPM2_PT_MODES:
+  raw: 0x0
+
+QTPM_RC 0
+QTPM_CMD tpm2_getrandom --hex 16
+cba78d0037f2634d2c9759f1fdd037db
+QTPM_RC 0
+QTPM_TCTI_NOW libtcti_tabrm.so.1
+QTPM_CMD /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD qtpm quote N1
+QTPM_RC 0
+QTPM_CMD tpm2_createprimary -Q -C o -G ecc -c /tmp/prim.ctx
+
+QTPM_RC 0
+QTPM_CMD tpm2_pcrread -Q -o /tmp/pcr10.bin sha256:10
+
+QTPM_RC 0
+QTPM_CMD tpm2_createpolicy -Q --policy-pcr -l sha256:10 -f /tmp/pcr10.bin -L /tmp/pcr10.policy
+
+QTPM_RC 0
+QTPM_CMD tpm2_create -Q -C /tmp/prim.ctx -L /tmp/pcr10.policy -i /tmp/netkey -u /tmp/seal.pub -r /tmp/seal.priv
+
+QTPM_RC 0
+QTPM_CMD tpm2_load -Q -C /tmp/prim.ctx -u /tmp/seal.pub -r /tmp/seal.priv -c /tmp/seal.ctx
+
+QTPM_RC 0
+QTPM_CMD unseal-before-tamper
+factory-net-psk-7f3a91c2
+
+QTPM_RC 0
+QTPM_CMD /system/bin/qtpm -t dev measure 10 /data/qtpm/app_v2.bin /tmp/ev.jsonl
+measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f
+
+QTPM_RC 0
+QTPM_CMD qtpm quote N2
+QTPM_RC 0
+QTPM_CMD unseal-after-tamper
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+
+QTPM_RC 1
+QTPM_P10_BEFORE 5d10eac41eed1c05e273afe8e174533149cef4f121aea97761b9efb5a959eee0
+QTPM_CMD slay -9 qtpmd
+
+QTPM_RC 1
+QTPM_CMD dev-after-kill
+qtpm: open transport: no TPM found
+
+QTPM_RC 1
+QTPM_CMD tabrm-after-kill
+ERROR: Esys_GetCapability(0xA000A) - tcti:IO failure
+ERROR: Unable to run tpm2_getrandom
+
+QTPM_RC 1
+QTPM_CMD qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_CMD dev-after-restart
+df113787a1dba0dc
+
+QTPM_RC 0
+QTPM_P10_AFTER 5d10eac41eed1c05e273afe8e174533149cef4f121aea97761b9efb5a959eee0
+QTPM_CMD tabrm-after-qtpmd-restart
+c0a0366177fbfee9
+QTPM_RC 0
+QTPM_CMD slay tabrm
+
+QTPM_RC 1
+QTPM_CMD tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD tabrm-after-tabrm-restart
+ef202a362e9459a0
+QTPM_RC 0
+QTPM_Q1_BEGIN
+{
+  "ak": {"x": "c94275e6b0a1f32d21475003cb35a8869ab86900600d46cf76a3351a57ce9451", "y": "857276c205d55da9bf4021217562e1c208d911f731416b131d35f5fd51e3deee", "name": "000bb2bb5bdfce8e6ba371f139ffd6f13df2c64bcc99bc6034a29478e0523679a8bf"},
+  "nonce": "378471bbdef6a3614c0ee486868a0357",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b5327db8be6a0582bd8897f5cb7180e9cc457c6b46e9397b3a2dd7b75e45b618a0010378471bbdef6a3614c0ee486868a03570000000000001525000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "2f9aa13d49aa915e6886b74d3f38fe583860b66ede149ef8bf3b85d43c6fa8ec",
+  "sig_s": "c4bcd46c5b9c174ed451bde28cef40c697384db984c5acc864eab4e5c805e005"
+}
+QTPM_Q1_END
+QTPM_Q2_BEGIN
+{
+  "ak": {"x": "c94275e6b0a1f32d21475003cb35a8869ab86900600d46cf76a3351a57ce9451", "y": "857276c205d55da9bf4021217562e1c208d911f731416b131d35f5fd51e3deee", "name": "000bb2bb5bdfce8e6ba371f139ffd6f13df2c64bcc99bc6034a29478e0523679a8bf"},
+  "nonce": "499a4f5769d80dcd000358b0fd3fa695",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b5327db8be6a0582bd8897f5cb7180e9cc457c6b46e9397b3a2dd7b75e45b618a0010499a4f5769d80dcd000358b0fd3fa6950000000000001aff000000010000000001201910230016363600000001000b030004000020b51eba457385e709e041d9039c398b411f437cbb2b5d1d3b68f56414362ffdeb",
+  "sig_r": "cbd0e7edf50aa52daed3a0aa64941f47258a01c0dc27fd6118247dc0d0b45df8",
+  "sig_s": "2dd1f00595dc285fd91013857bd1f8c936215d4c496446726b2ece4a53e88ec7"
+}
+QTPM_Q2_END
+QTPM_EV1_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EV1_END
+QTPM_EV2_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+{"pcr":10,"digest":"02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f","name":"/data/qtpm/app_v2.bin"}
+QTPM_EV2_END
+QTPM_SLOG_BEGIN
+Nov 14 17:19:45.079                   tabrm.323605                  low*     0  tabrm: config: config file: /system/etc/tabrm_qtpm.cfg [config.c(288)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: tcti module path: /system/lib/libtss2-tcti-qtpm.so [config.c(290)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 17:19:45.081                   tabrm.323605                  low      0  tabrm: loading tcti module /system/lib/libtss2-tcti-qtpm.so [cmd_handler.c(908)]
+Nov 14 17:19:45.108                   tabrm.323605                  low      0  tabrm: loaded rm module: name: 'intel_rm', version: '2.4.1' [cmd_handler.c(984)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: flush_all_sessions: false [intel_rm.c(468)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: max_transient_objects: 27 [intel_rm.c(469)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: max_sessions: 16 [intel_rm.c(470)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: version: 2.4.1 [intel_rm.c(471)]
+Nov 14 17:19:47.860             tpm2_unseal.552982                 high*     0  tss2-esys: Received TPM Error [Esys_Unseal.c(295)::]
+Nov 14 17:19:47.861             tpm2_unseal.552982                 high      0  tss2-esys: Esys Finish ErrorCode (0x0000099d) [Esys_Unseal.c(98)::]
+Nov 14 17:19:47.962                   tabrm.323605                 high*     0  tabrm: dispatch_handler error (3, No such process) [resmgr.c(454)]
+Nov 14 17:19:49.140                   tabrm.323605                 high      0  tabrm_rm_mod_intel: [/builds/workspace/QNXOS_803/build_x86_64/lib/tcg/intel_tpm2-abrmd/dist/src/tcti.c:142] Tss2_Tcti_Transmit failed: tcti:IO failure (RC: 0xa000a) [tcti.c(142)]
+Nov 14 17:19:49.145          tpm2_getrandom.598036                 high*     0  tss2-esys: Received a non-TPM Error [Esys_GetCapability.c(307)::]
+Nov 14 17:19:49.146          tpm2_getrandom.598036                 high      0  tss2-esys: Esys Finish ErrorCode (0x000a000a) [Esys_GetCapability.c(107)::]
+Nov 14 17:19:49.456                   tabrm.323605                  low      0  tabrm: received signal 15, exiting [service.c(151)]
+Nov 14 17:19:50.568                   tabrm.663573                  low*     0  tabrm: config: config file: /system/etc/tabrm_qtpm.cfg [config.c(288)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: tcti module path: /system/lib/libtss2-tcti-qtpm.so [config.c(290)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 17:19:50.570                   tabrm.663573                  low      0  tabrm: loading tcti module /system/lib/libtss2-tcti-qtpm.so [cmd_handler.c(908)]
+Nov 14 17:19:50.589                   tabrm.663573                  low      0  tabrm: loaded rm module: name: 'intel_rm', version: '2.4.1' [cmd_handler.c(984)]
+Nov 14 17:19:50.589                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: flush_all_sessions: false [intel_rm.c(468)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: max_transient_objects: 27 [intel_rm.c(469)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: max_sessions: 16 [intel_rm.c(470)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: version: 2.4.1 [intel_rm.c(471)]
+QTPM_SLOG_END
+QTPM_K5_END
+QTPM_K5_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_CMD qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:19 /dev/tpm0
+QTPM_CMD tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_TABRM_DEV nr--r--r--  1 root root 0 2026-11-14 17:19 /dev/tpmrm0
+QTPM_PIDIN
+  303124         98  282643 323605 344086 344087 qtpmd             
+  323605         40  282643 303124 344086 344087 tabrm             
+QTPM_CMD tpm2_getrandom --hex 16
+04b8a52cc4b8107f4327618934f96146
+QTPM_RC 0
+QTPM_CMD tpm2_pcrread sha256:4,10
+  sha256:
+    4 : 0x1EB9AA21337CC1FA31CE5F56900D7BF59B9DDA366823095AED06544CAA2557CA
+    10: 0x0000000000000000000000000000000000000000000000000000000000000000
+
+QTPM_RC 0
+QTPM_CMD tpm2_getcap properties-fixed
+TPM2_PT_FAMILY_INDICATOR:
+  raw: 0x322E3000
+  value: "2.0"
+TPM2_PT_LEVEL:
+  raw: 0
+TPM2_PT_REVISION:
+  raw: 0xA4
+  value: 1.64
+TPM2_PT_DAY_OF_YEAR:
+  raw: 0x4B
+TPM2_PT_YEAR:
+  raw: 0x7E5
+TPM2_PT_MANUFACTURER:
+  raw: 0x49424D00
+  value: "IBM"
+TPM2_PT_VENDOR_STRING_1:
+  raw: 0x53572020
+  value: "SW"
+TPM2_PT_VENDOR_STRING_2:
+  raw: 0x2054504D
+  value: "TPM"
+TPM2_PT_VENDOR_STRING_3:
+  raw: 0x0
+  value: ""
+TPM2_PT_VENDOR_STRING_4:
+  raw: 0x0
+  value: ""
+TPM2_PT_VENDOR_TPM_TYPE:
+  raw: 0x1
+TPM2_PT_FIRMWARE_VERSION_1:
+  raw: 0x20191023
+TPM2_PT_FIRMWARE_VERSION_2:
+  raw: 0x163636
+TPM2_PT_INPUT_BUFFER:
+  raw: 0x400
+TPM2_PT_HR_TRANSIENT_MIN:
+  raw: 0x3
+TPM2_PT_HR_PERSISTENT_MIN:
+  raw: 0x7
+TPM2_PT_HR_LOADED_MIN:
+  raw: 0x3
+TPM2_PT_ACTIVE_SESSIONS_MAX:
+  raw: 0x40
+TPM2_PT_PCR_COUNT:
+  raw: 0x18
+TPM2_PT_PCR_SELECT_MIN:
+  raw: 0x3
+TPM2_PT_CONTEXT_GAP_MAX:
+  raw: 0xFFFFFFFF
+TPM2_PT_NV_COUNTERS_MAX:
+  raw: 0x0
+TPM2_PT_NV_INDEX_MAX:
+  raw: 0x800
+TPM2_PT_MEMORY:
+  raw: 0x6
+TPM2_PT_CLOCK_UPDATE:
+  raw: 0x1000
+TPM2_PT_CONTEXT_HASH:
+  raw: 0xD
+TPM2_PT_CONTEXT_SYM:
+  raw: 0x6
+TPM2_PT_CONTEXT_SYM_SIZE:
+  raw: 0x100
+TPM2_PT_ORDERLY_COUNT:
+  raw: 0xFF
+TPM2_PT_MAX_COMMAND_SIZE:
+  raw: 0x1000
+TPM2_PT_MAX_RESPONSE_SIZE:
+  raw: 0x1000
+TPM2_PT_MAX_DIGEST:
+  raw: 0x40
+TPM2_PT_MAX_OBJECT_CONTEXT:
+  raw: 0xA84
+TPM2_PT_MAX_SESSION_CONTEXT:
+  raw: 0x194
+TPM2_PT_PS_FAMILY_INDICATOR:
+  raw: 0x322E3000
+TPM2_PT_PS_LEVEL:
+  raw: 0x0
+TPM2_PT_PS_REVISION:
+  raw: 0xA4
+TPM2_PT_PS_DAY_OF_YEAR:
+  raw: 0x4B
+TPM2_PT_PS_YEAR:
+  raw: 0x7E5
+TPM2_PT_SPLIT_MAX:
+  raw: 0x80
+TPM2_PT_TOTAL_COMMANDS:
+  raw: 0x6E
+TPM2_PT_LIBRARY_COMMANDS:
+  raw: 0x6E
+TPM2_PT_VENDOR_COMMANDS:
+  raw: 0x0
+TPM2_PT_NV_BUFFER_MAX:
+  raw: 0x400
+TPM2_PT_MODES:
+  raw: 0x0
+
+QTPM_RC 0
+QTPM_CMD tpm2_getrandom --hex 16
+cba78d0037f2634d2c9759f1fdd037db
+QTPM_RC 0
+QTPM_TCTI_NOW libtcti_tabrm.so.1
+QTPM_CMD /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD qtpm quote N1
+QTPM_RC 0
+QTPM_CMD tpm2_createprimary -Q -C o -G ecc -c /tmp/prim.ctx
+
+QTPM_RC 0
+QTPM_CMD tpm2_pcrread -Q -o /tmp/pcr10.bin sha256:10
+
+QTPM_RC 0
+QTPM_CMD tpm2_createpolicy -Q --policy-pcr -l sha256:10 -f /tmp/pcr10.bin -L /tmp/pcr10.policy
+
+QTPM_RC 0
+QTPM_CMD tpm2_create -Q -C /tmp/prim.ctx -L /tmp/pcr10.policy -i /tmp/netkey -u /tmp/seal.pub -r /tmp/seal.priv
+
+QTPM_RC 0
+QTPM_CMD tpm2_load -Q -C /tmp/prim.ctx -u /tmp/seal.pub -r /tmp/seal.priv -c /tmp/seal.ctx
+
+QTPM_RC 0
+QTPM_CMD unseal-before-tamper
+factory-net-psk-7f3a91c2
+
+QTPM_RC 0
+QTPM_CMD /system/bin/qtpm -t dev measure 10 /data/qtpm/app_v2.bin /tmp/ev.jsonl
+measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f
+
+QTPM_RC 0
+QTPM_CMD qtpm quote N2
+QTPM_RC 0
+QTPM_CMD unseal-after-tamper
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+
+QTPM_RC 1
+QTPM_P10_BEFORE 5d10eac41eed1c05e273afe8e174533149cef4f121aea97761b9efb5a959eee0
+QTPM_CMD slay -9 qtpmd
+
+QTPM_RC 1
+QTPM_CMD dev-after-kill
+qtpm: open transport: no TPM found
+
+QTPM_RC 1
+QTPM_CMD tabrm-after-kill
+ERROR: Esys_GetCapability(0xA000A) - tcti:IO failure
+ERROR: Unable to run tpm2_getrandom
+
+QTPM_RC 1
+QTPM_CMD qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_CMD dev-after-restart
+df113787a1dba0dc
+
+QTPM_RC 0
+QTPM_P10_AFTER 5d10eac41eed1c05e273afe8e174533149cef4f121aea97761b9efb5a959eee0
+QTPM_CMD tabrm-after-qtpmd-restart
+c0a0366177fbfee9
+QTPM_RC 0
+QTPM_CMD slay tabrm
+
+QTPM_RC 1
+QTPM_CMD tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD tabrm-after-tabrm-restart
+ef202a362e9459a0
+QTPM_RC 0
+QTPM_Q1_BEGIN
+{
+  "ak": {"x": "c94275e6b0a1f32d21475003cb35a8869ab86900600d46cf76a3351a57ce9451", "y": "857276c205d55da9bf4021217562e1c208d911f731416b131d35f5fd51e3deee", "name": "000bb2bb5bdfce8e6ba371f139ffd6f13df2c64bcc99bc6034a29478e0523679a8bf"},
+  "nonce": "378471bbdef6a3614c0ee486868a0357",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b5327db8be6a0582bd8897f5cb7180e9cc457c6b46e9397b3a2dd7b75e45b618a0010378471bbdef6a3614c0ee486868a03570000000000001525000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "2f9aa13d49aa915e6886b74d3f38fe583860b66ede149ef8bf3b85d43c6fa8ec",
+  "sig_s": "c4bcd46c5b9c174ed451bde28cef40c697384db984c5acc864eab4e5c805e005"
+}
+QTPM_Q1_END
+QTPM_Q2_BEGIN
+{
+  "ak": {"x": "c94275e6b0a1f32d21475003cb35a8869ab86900600d46cf76a3351a57ce9451", "y": "857276c205d55da9bf4021217562e1c208d911f731416b131d35f5fd51e3deee", "name": "000bb2bb5bdfce8e6ba371f139ffd6f13df2c64bcc99bc6034a29478e0523679a8bf"},
+  "nonce": "499a4f5769d80dcd000358b0fd3fa695",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b5327db8be6a0582bd8897f5cb7180e9cc457c6b46e9397b3a2dd7b75e45b618a0010499a4f5769d80dcd000358b0fd3fa6950000000000001aff000000010000000001201910230016363600000001000b030004000020b51eba457385e709e041d9039c398b411f437cbb2b5d1d3b68f56414362ffdeb",
+  "sig_r": "cbd0e7edf50aa52daed3a0aa64941f47258a01c0dc27fd6118247dc0d0b45df8",
+  "sig_s": "2dd1f00595dc285fd91013857bd1f8c936215d4c496446726b2ece4a53e88ec7"
+}
+QTPM_Q2_END
+QTPM_EV1_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EV1_END
+QTPM_EV2_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+{"pcr":10,"digest":"02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f","name":"/data/qtpm/app_v2.bin"}
+QTPM_EV2_END
+QTPM_SLOG_BEGIN
+Nov 14 17:19:45.079                   tabrm.323605                  low*     0  tabrm: config: config file: /system/etc/tabrm_qtpm.cfg [config.c(288)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: tcti module path: /system/lib/libtss2-tcti-qtpm.so [config.c(290)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 17:19:45.079                   tabrm.323605                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 17:19:45.081                   tabrm.323605                  low      0  tabrm: loading tcti module /system/lib/libtss2-tcti-qtpm.so [cmd_handler.c(908)]
+Nov 14 17:19:45.108                   tabrm.323605                  low      0  tabrm: loaded rm module: name: 'intel_rm', version: '2.4.1' [cmd_handler.c(984)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: flush_all_sessions: false [intel_rm.c(468)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: max_transient_objects: 27 [intel_rm.c(469)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: max_sessions: 16 [intel_rm.c(470)]
+Nov 14 17:19:45.109                   tabrm.323605                  low      0  tabrm_rm_mod_intel: config: version: 2.4.1 [intel_rm.c(471)]
+Nov 14 17:19:47.860             tpm2_unseal.552982                 high*     0  tss2-esys: Received TPM Error [Esys_Unseal.c(295)::]
+Nov 14 17:19:47.861             tpm2_unseal.552982                 high      0  tss2-esys: Esys Finish ErrorCode (0x0000099d) [Esys_Unseal.c(98)::]
+Nov 14 17:19:47.962                   tabrm.323605                 high*     0  tabrm: dispatch_handler error (3, No such process) [resmgr.c(454)]
+Nov 14 17:19:49.140                   tabrm.323605                 high      0  tabrm_rm_mod_intel: [/builds/workspace/QNXOS_803/build_x86_64/lib/tcg/intel_tpm2-abrmd/dist/src/tcti.c:142] Tss2_Tcti_Transmit failed: tcti:IO failure (RC: 0xa000a) [tcti.c(142)]
+Nov 14 17:19:49.145          tpm2_getrandom.598036                 high*     0  tss2-esys: Received a non-TPM Error [Esys_GetCapability.c(307)::]
+Nov 14 17:19:49.146          tpm2_getrandom.598036                 high      0  tss2-esys: Esys Finish ErrorCode (0x000a000a) [Esys_GetCapability.c(107)::]
+Nov 14 17:19:49.456                   tabrm.323605                  low      0  tabrm: received signal 15, exiting [service.c(151)]
+Nov 14 17:19:50.568                   tabrm.663573                  low*     0  tabrm: config: config file: /system/etc/tabrm_qtpm.cfg [config.c(288)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: tcti module path: /system/lib/libtss2-tcti-qtpm.so [config.c(290)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 17:19:50.569                   tabrm.663573                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 17:19:50.570                   tabrm.663573                  low      0  tabrm: loading tcti module /system/lib/libtss2-tcti-qtpm.so [cmd_handler.c(908)]
+Nov 14 17:19:50.589                   tabrm.663573                  low      0  tabrm: loaded rm module: name: 'intel_rm', version: '2.4.1' [cmd_handler.c(984)]
+Nov 14 17:19:50.589                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: flush_all_sessions: false [intel_rm.c(468)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: max_transient_objects: 27 [intel_rm.c(469)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: max_sessions: 16 [intel_rm.c(470)]
+Nov 14 17:19:50.590                   tabrm.663573                  low      0  tabrm_rm_mod_intel: config: version: 2.4.1 [intel_rm.c(471)]
+QTPM_SLOG_END
+QTPM_K5_END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:25
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

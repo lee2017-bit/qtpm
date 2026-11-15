@@ -1,0 +1,132 @@
+
+==== qtpm K3 secpol, phase gen  2026-11-15T02:16:20+09:00
+
+==== image (--secpol=develop --policy=none)
+
+==== boot
+qemu-system-x86_64: terminating on signal 15 from pid 20586 (bash)
+boot+test took 28s
+QTPM_K3_BEGIN
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_POLICY_ID policy id:1
+QTPM_DIAG_BEGIN
+
+lrwxrwxrwx  1 root root   29 2026-11-14 17:16 /proc/boot/libsecpol.so.1 -> /proc/boot/libsecpol-gen.so.1
+-r--r--r--  1 root root    0 2026-11-14 17:16 /proc/boot/secpol.bin
+
+/data/var/secpol:
+total 2
+-rw-r--r--  1 root root 113 2026-11-14 17:16 config
+-rw-r--r--  1 root root 593 2026-11-14 17:16 saved-state
+     pid tid name                start time 
+       1   1 procnto-smp-instr  Nov 14 17:16
+       1   2 procnto-smp-instr  Nov 14 17:16
+on -T devb_t__run: ok
+on -T slogger_t: ok
+on -T console_t: ok
+on -T qtpmd_t: ok
+on -T intruder_t: ok
+27
+QTPM_DIAG_END
+QTPM_CMD on -T qtpmd_t /system/bin/qtpmd -S -P -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: per-command secpol checks on (class qtpm, own type id 27, policy id 0x1)
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+
+QTPM_RC 0
+QTPM_DEV crw-rw----  1 root 40 0,   1 2026-11-14 17:16 /dev/tpm0
+QTPM_CMD on -T tabrm_qtpm_t /system/bin/tabrm -C /system/etc/tabrm_qtpm.cfg
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev random 8
+40c52bdbf5de8253
+
+QTPM_RC 0
+QTPM_CMD on -T attest_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD attest quote
+QTPM_RC 0
+QTPM_CMD on -T tpmtool_t /system/bin/tpm2_getrandom --hex 8
+13f159ef38652485
+QTPM_RC 0
+QTPM_INTRUDER_UID uid=0(root) gid=0(root) groups=0(root)
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t tis random 8
+82e0f368b52fba99
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev random 8
+51108c0028d80a81
+
+QTPM_RC 0
+QTPM_CMD on -T intruder_t /system/bin/qtpm -t dev measure 10 /data/qtpm/app.bin
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+
+QTPM_RC 0
+QTPM_CMD intruder quote
+
+QTPM_RC 0
+QTPM_QTPMD_SLOG_BEGIN
+Nov 14 17:16:27.075           secpolgenerate.69635                 info*     0  dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+Nov 14 17:16:27.076           secpolgenerate.69635                 info      0  dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+Nov 14 17:16:47.740           secpolgenerate.69635                 info      0  io-sock (pid:331790 uid:33 type:io_sock_t__run) failed to access /dev/usb/io-usb-otg
+Nov 14 17:16:47.740           secpolgenerate.69635                 info      0  io-sock (pid:331790 uid:33 type:io_sock_t__run) failed to access /dev/usb/io-usb-otg
+QTPM_QTPMD_SLOG_END
+# This represents a policy that should allow a system to perform all the
+# same actions as have been observed since the policy generator has been
+# running.
+
+# There have been one or more uses of secpol_resmgr_attach() that can have
+# permissions set for them in the policy. See the mount_point entries at
+# the end.
+
+# Don't want any default abilities
+type default_rules;
+allow default_rules self:ability {};
+
+type attest_t;
+type console_t;
+type default;
+type devb_t;
+type devb_t__run;
+type devc_pty_t;
+type devc_pty_t__run;
+type devc_t;
+type devc_t__run;
+type dhcpcd_t;
+type dumper_t;
+type dumper_t__run;
+type fsevmgr_t;
+type fsevmgr_t__run;
+type intruder_t;
+type io_sock_t;
+type io_sock_t__run;
+type io_usb_t;
+type mqueue_t;
+type mqueue_t__run;
+type pci_server_t;
+type pipe_t;
+type pipe_t__run;
+type qconn_t;
+type qtpmd_t;
+type random_t;
+type random_t__run;
+type slogger_t;
+type slogger_t__run;
+type sshd_t;
+type tabrm_qtpm_t;
+type tabrm_qtpm_t__run;
+type tpmtool_t;
+
+ability iofunc/dup allow { root };
+ability vfs/mount-blk allow { root };
+ability vfs/pregrow allow { root };
+ability vfs/relearn allow { root };
+ability vfs/stats-clear allow { root };
+ability vfs/fs-control allow { root };
+generated policy: 530 lines -> ~/qtpm-k0/secpol/generated.pol
+
+K3 gen: DONE (recorded policy; not a pass/fail step)
+Report: ~/qtpm-k0/k3-gen-20261115-021620/k3_report.txt

@@ -1,0 +1,135 @@
+
+==== qtpm K4 (qtpmd, /dev/tpm0)  2026-11-15T02:22:18+09:00
+
+==== 1. host build + regression
+ALL SCENARIOS AS EXPECTED
+
+==== 2. QNX build
+
+==== 3. image
+
+==== 4. boot (swtpm + tpm-tis), timeout 900s
+qemu-system-x86_64: terminating on signal 15 from pid 26564 (bash)
+boot+test took 11s
+
+==== 5. verdict
+   contract: ok    idle read returns 0: read=0
+   contract: ok    idle poll: POLLOUT, no POLLIN: revents=0x2
+   contract: ok    O_NONBLOCK idle read is EAGAIN: read=-1 errno=Resource temporarily unavailable
+   contract: ok    oversize write (4097) is EINVAL: write=-1 errno=Invalid argument
+   contract: ok    GetRandom(8) write accepted: write=12
+   contract: ok    poll after write: POLLIN: revents=0x3
+   contract: ok    second write before read is EBUSY: write=-1 errno=Resource busy
+   contract: ok    response belongs to the writer's open file: read on other fd=0
+   contract: ok    partial reads 4+6+rest give one whole response: pieces 4+6+10, size 20, rc 0x0
+   contract: ok    after full read: no POLLIN, read returns 0: revents=0x2 read=0
+   contract: ok    next command works again: write=12 read=20
+ok    qtpmd serving /dev/tpm0
+ok    qtpmd runs as non-root
+ok    random via /dev/tpm0
+ok    pcrread via /dev/tpm0
+ok    measure via /dev/tpm0
+ok    quote via /dev/tpm0
+ok    4 concurrent clients x5, all ok
+ok    short write rejected
+ok    header/length mismatch rejected
+ok    /dev/tpm0 contract (dev_contract)
+ok    non-root client denied /dev/tpm0
+ok    non-root client denied raw TIS
+--- section
+QTPM_UNAME QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QTPM_CMD qtpmd -S -v -U 98:98
+QTPM_RC 0
+QTPM_DEV crw-------  1 root root 0,   1 2026-11-14 17:22 /dev/tpm0
+QTPM_CMD qtpm -t dev random 16
+a05964c893da2cbb2362a43ae6f2d0b1
+QTPM_RC 0
+QTPM_CMD qtpm -t dev pcrread 10
+0000000000000000000000000000000000000000000000000000000000000000
+QTPM_RC 0
+QTPM_CMD qtpm -t dev measure 10 /data/qtpm/app.bin
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+QTPM_RC 0
+QTPM_CMD qtpm -t dev quote 10374c71058f05a172497336b26010e5 10
+QTPM_RC 0
+QTPM_CMD dev_contract /dev/tpm0
+ok    idle read returns 0: read=0
+ok    idle poll: POLLOUT, no POLLIN: revents=0x2
+ok    O_NONBLOCK idle read is EAGAIN: read=-1 errno=Resource temporarily unavailable
+ok    oversize write (4097) is EINVAL: write=-1 errno=Invalid argument
+ok    GetRandom(8) write accepted: write=12
+ok    poll after write: POLLIN: revents=0x3
+ok    second write before read is EBUSY: write=-1 errno=Resource busy
+ok    response belongs to the writer's open file: read on other fd=0
+ok    partial reads 4+6+rest give one whole response: pieces 4+6+10, size 20, rc 0x0
+ok    after full read: no POLLIN, read returns 0: revents=0x2 read=0
+ok    next command works again: write=12 read=20
+QTPM_DEVTEST pass=11 fail=0
+QTPM_RC 0
+QTPM_CONC ok=20 total=20
+QTPM_BADWRITE_SHORT 1 
+QTPM_BADWRITE_SIZE 1 printf: write: Invalid argument
+QTPM_NONROOT_DEV 1 qtpm: open transport: permission denied
+QTPM_NONROOT_TIS 1 qtpm: open transport: permission denied
+QTPM_PIDIN
+     pid tid        uid sibling name              
+  303124   1         98  282643 708629 708630 qtpmd             
+QTPM_QUOTE_BEGIN
+{
+  "ak": {"x": "bc2dcccc2b0688c3db646e794cdce29822f3220c066f252fc989cdbcd55bf9b4", "y": "41962b90f231d4de2037bbc73193a6340c982f3d777fad305154817f52a92b15", "name": "000ba800436d5e8ccaa0bbddbf8e61763fc762ee3a3b0c9c8a64131f1ed1263a0b37"},
+  "nonce": "10374c71058f05a172497336b26010e5",
+  "pcr_mask": 1024,
+  "attest": "ff54434780180022000b0d150277409990833b2d14d81618c0a04f415f86160403262b915fa1dbeaa8fa001010374c71058f05a172497336b26010e500000000000011bf000000010000000001201910230016363600000001000b030004000020650a503c804ef07ed18440a896191a4c8b4d4e3980a6c6eb629bebe975ee5dff",
+  "sig_r": "59315646dbd29d275be252ffba84c411e3d12f0204a7453f5fc62a54cb2da55d",
+  "sig_s": "afd9923a581eb55ebe2bd6c04108ae56629f9e5b915bdb06e55aaffd4fa3e901"
+}
+QTPM_QUOTE_END
+QTPM_EVENTS_BEGIN
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+QTPM_EVENTS_END
+QTPM_QTPMD_LOG_BEGIN
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 600 uid 0 gid 0, uid now 98)
+qtpmd: pid 323605 cc 0x17b len 12 -> ok rsp 28 rc 0x000
+qtpmd: pid 331797 cc 0x17e len 20 -> ok rsp 62 rc 0x000
+qtpmd: pid 339989 cc 0x182 len 65 -> ok rsp 19 rc 0x000
+qtpmd: pid 348181 cc 0x131 len 65 -> ok rsp 312 rc 0x000
+qtpmd: pid 348181 cc 0x158 len 57 -> ok rsp 10 rc 0x922
+qtpmd: pid 348181 cc 0x158 len 57 -> ok rsp 222 rc 0x000
+qtpmd: pid 348181 cc 0x165 len 14 -> ok rsp 10 rc 0x000
+qtpmd: pid 356373 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 356373 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 364568 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 364571 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 364572 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 368670 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 385048 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 401434 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 401435 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 401436 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 417816 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 426010 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 442392 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 442395 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 442396 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 458778 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 483352 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 483356 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 483355 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 491551 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 516120 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+qtpmd: pid 540698 cc 0x17b len 12 -> ok rsp 20 rc 0x000
+QTPM_QTPMD_LOG_END
+  boot counter: resetCount=1 restartCount=0
+  [PASS] enrolled device key
+  [PASS] TPM signature
+  [PASS] quote structure
+  [PASS] signer name
+  [PASS] fresh (nonce)
+  [PASS] event log matches TPM
+  [PASS] all measured software known-good
+VERDICT: TRUSTED
+
+K4 RESULT: PASS  (QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64; quote via /dev/tpm0: VERDICT: TRUSTED)
+Report: ~/qtpm-k0/k4-20261115-022218/k4_report.txt

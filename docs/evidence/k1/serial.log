@@ -1,0 +1,94 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting TABRM
+# tabrm: failed to initialize command handler (50, Invalid exchange) [resmgr.c(203)]
+tabrm: resource manager initialization failed [resmgr.c(295)]
+tabrm: failed to initialize resource manager (50, Invalid exchange) [service.c(70)]
+Unable to access /dev/tpmrm0
+---> Starting fsevmgr
+---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+/proc/boot/startup.sh[72]: tabrmshare: cannot execute - No such file or directory
+QTPM_K1_BEGIN
+uname: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- binaries
+/proc/boot/libtcti_tabrm.so.1
+/proc/boot/libtss2-esys.so.1
+/proc/boot/libtss2-mu.so.1
+/proc/boot/libtss2-rc.so.1
+/proc/boot/libtss2-sys.so.1
+/proc/boot/libtss2-tctildr.so.1
+/proc/boot/libtss2_helper.so.1
+/proc/boot/tabrm
+/proc/boot/tabrm.cfg
+/proc/boot/tabrm_rm_mod_intel.so
+/system/bin/qtpm
+--- processes
+--- /dev
+--- slog2
+Nov 14 15:10:09.531                    tabrm.61446                  low*     0  tabrm: config: config file: /proc/boot/tabrm.cfg [config.c(288)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: tcti module path: libtcti_ibmswtpm2.so.1 [config.c(290)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 15:10:09.534                    tabrm.61446                  low      0  tabrm: loading tcti module libtcti_ibmswtpm2.so.1 [cmd_handler.c(908)]
+Nov 14 15:10:09.537                    tabrm.61446                 high*     0  tss2_helper: Can't load TCTI module libtcti_ibmswtpm2.so.1 (Library cannot be found) [tcti.c(158)]
+Nov 14 15:10:09.537                    tabrm.61446                 high      0  tabrm: tcti module failed to initialize (TSS2_TCTI_IO_ERROR) [cmd_handler.c(913)]
+Nov 14 15:10:09.538                    tabrm.61446                 high      0  tabrm: failed to initialize command handler (50, Invalid exchange) [resmgr.c(203)]
+Nov 14 15:10:09.544                    tabrm.61446                 high      0  tabrm: resource manager initialization failed [resmgr.c(295)]
+Nov 14 15:10:09.549                    tabrm.61446                 high      0  tabrm: failed to initialize resource manager (50, Invalid exchange) [service.c(70)]
+--- qtpm next to the QNX stack
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+f15d9080fad964da
+QTPM_K1_END
+QTPM_K1_BEGIN
+uname: QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- binaries
+/proc/boot/libtcti_tabrm.so.1
+/proc/boot/libtss2-esys.so.1
+/proc/boot/libtss2-mu.so.1
+/proc/boot/libtss2-rc.so.1
+/proc/boot/libtss2-sys.so.1
+/proc/boot/libtss2-tctildr.so.1
+/proc/boot/libtss2_helper.so.1
+/proc/boot/tabrm
+/proc/boot/tabrm.cfg
+/proc/boot/tabrm_rm_mod_intel.so
+/system/bin/qtpm
+--- processes
+--- /dev
+--- slog2
+Nov 14 15:10:09.531                    tabrm.61446                  low*     0  tabrm: config: config file: /proc/boot/tabrm.cfg [config.c(288)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: dev path: /dev/tpmrm0 [config.c(289)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: tcti module path: libtcti_ibmswtpm2.so.1 [config.c(290)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: rm module path: tabrm_rm_mod_intel.so [config.c(291)]
+Nov 14 15:10:09.532                    tabrm.61446                  low      0  tabrm: config: run as: daemon [config.c(292)]
+Nov 14 15:10:09.534                    tabrm.61446                  low      0  tabrm: loading tcti module libtcti_ibmswtpm2.so.1 [cmd_handler.c(908)]
+Nov 14 15:10:09.537                    tabrm.61446                 high*     0  tss2_helper: Can't load TCTI module libtcti_ibmswtpm2.so.1 (Library cannot be found) [tcti.c(158)]
+Nov 14 15:10:09.537                    tabrm.61446                 high      0  tabrm: tcti module failed to initialize (TSS2_TCTI_IO_ERROR) [cmd_handler.c(913)]
+Nov 14 15:10:09.538                    tabrm.61446                 high      0  tabrm: failed to initialize command handler (50, Invalid exchange) [resmgr.c(203)]
+Nov 14 15:10:09.544                    tabrm.61446                 high      0  tabrm: resource manager initialization failed [resmgr.c(295)]
+Nov 14 15:10:09.549                    tabrm.61446                 high      0  tabrm: failed to initialize resource manager (50, Invalid exchange) [service.c(70)]
+--- qtpm next to the QNX stack
+TPM at 0xfed40000: vendor 0x1014 device 0x0001 rev 0x01 interface_id 0x00082100 capability 0x30000697
+f15d9080fad964da
+QTPM_K1_END
+
+To exit QEMU, type <ctrl>a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

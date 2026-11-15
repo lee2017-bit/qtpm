@@ -166,6 +166,17 @@ Only things that actually ran are recorded here. Each entry: date, command, what
 - Limit (honest): the policy is measured by a user-space step after boot, not by firmware. With UEFI boot (K2), PCR4 covers
   the whole IFS, which contains `secpol.bin` in secure mode; a single run combining UEFI + secure policy + PCR4 golden was not done.
 
+## 2026-11-15 — Narrated demo (`tools/pc/demo.sh`) — as expected (2 runs)
+
+- One boot (QEMU TCG + swtpm on tpm-tis), QNX console streamed live; same building blocks as K5. Boot + steps: 31 s.
+- On QNX: qtpmd (uid 98) serves `/dev/tpm0` (`crw-rw---- root 40`), tabrm (uid 40) serves `/dev/tpmrm0`; `tpm2_getrandom`
+  through tabrm; app measured into PCR10; network key sealed to PCR10 with tpm2-tools; unseal returns the key; quote 1;
+  modified logic measured; unseal → `Esys_Unseal(0x99D) ... a policy check failed`; quote 2.
+- Host verifier: answer 1 TRUSTED; answer 2 NOT TRUSTED (`unknown /data/qtpm/app_v2.bin`); answer 2 with the tampered load
+  removed from the log NOT TRUSTED (`log does not replay to the signed PCR digest`).
+- Transcript: `docs/evidence/demo/demo_output.txt`.
+- Also fixed: `tools/pc/k3_secpol.sh` and `k4_qnx_resmgr.sh` had lost their executable bit.
+
 ## 2026-11-15 — K4 regression after the secpol/TCTI changes — PASS
 
 - Report: `~/qtpm-k0/k4-20261115-022218/k4_report.txt`. Host regression ALL SCENARIOS AS EXPECTED; on QNX all K4 checks ok,
