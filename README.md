@@ -14,6 +14,8 @@ rewritten by software.
 > [`docs/evidence/`](docs/evidence/) and the dated log is [`docs/RESULTS.md`](docs/RESULTS.md).
 > Not done yet: real hardware with a discrete TPM chip, and aarch64. This README only states what has been run.
 
+![qtpm on QNX 8.0: tpm2-tools -> tabrm -> libtss2-tcti-qtpm.so -> qtpmd (/dev/tpm0) -> TPM, secpol checks per command, operator verifier](docs/architecture.png)
+
 ## What runs today
 
 | Part | Status | Evidence |
