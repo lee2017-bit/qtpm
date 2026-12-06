@@ -15,6 +15,10 @@ Was this machine controller changed since we installed it? qtpm lets a QNX 8.0 d
 ## Category
 Low-level Software
 
+(Category text: "board support components or device drivers built with the QNX Driver Development Kit".
+qtpmd is a device driver; the DDK guide has no TPM class, so it follows the DDK's driver model directly —
+see the "Driver model" bullet under *How we built it*.)
+
 ## Links
 - Repository (Apache-2.0): https://github.com/lee2017-bit/qtpm
 - Demo video: `<VIDEO_URL>`
@@ -61,11 +65,16 @@ PCs and controllers now ship. We wanted QNX 8.0 devices to be able to give that 
 - Portable C core without a TSS library: TPM 2.0 command layer (`src/tpm2_cmds.c`) and the TIS FIFO
   protocol (`src/tis.c`), first validated on Linux against swtpm and QEMU's `tpm-tis` device model,
   then built with `qcc` for QNX.
+- Driver model: the QNX Driver Development Kit (DDK) guide covers class libraries for char/UART, I2C, SPI,
+  HID, touch, network and CAN, where a driver is a standalone executable and the class library puts a
+  single-threaded resource manager in front of the driver's hardware-specific functions. There is no TPM
+  class, so qtpmd follows the same model directly on SDP 8.0's resource-manager API: one standalone
+  executable, a single-threaded resource manager at `/dev/tpm0`, and the TIS register protocol as the
+  hardware-specific part.
 - QNX parts: the resource manager (`src/qtpmd.c`), device-memory mapping (`src/regs_mmio.c`), the
   TCTI (`src/tcti_qtpm.c`), and test images made with `mkqnximage` snippets (`tools/pc/k*.sh`).
 - Every claim has a script that builds the image, boots QNX 8.0 in QEMU with swtpm on `tpm-tis`,
   reads the QNX serial console and prints `PASS`/`FAIL`. Raw logs are in `docs/evidence/`.
-- One person, working with AI coding agents for implementation and test automation.
 
 ### QNX technologies used (where to look)
 | QNX feature | Code / evidence |
@@ -137,5 +146,6 @@ A discrete TPM chip on real hardware (SPI) and aarch64; firmware-measured policy
 golden PCR 4 in one run); a CRB transport for firmware TPMs.
 
 ### Created during the submission period
-All code was written between 2026-11-10 and 2026-11-15 (repository created 2026-11-15); the
-submission period runs from 2026-11-02 to 2026-12-15.
+All work was done after the submission period opened (2026-11-02; it closes 2026-12-15). The dated
+results log (`docs/RESULTS.md`) starts with the first QNX run on 2026-11-14, and the repository's first
+commit is dated 2026-11-15.
