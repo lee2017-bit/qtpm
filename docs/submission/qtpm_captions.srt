@@ -1,0 +1,103 @@
+1
+00:00:00,450 --> 00:00:03,527
+A machine controller runs the same logic for years.
+
+2
+00:00:03,807 --> 00:00:09,693
+If someone quietly changes it, asking the controller is not proof. Compromised software can answer anything.
+
+3
+00:00:09,973 --> 00:00:17,879
+Stuxnet, uncovered in 2010, reprogrammed industrial controllers and hid the altered code from the engineers who checked.
+
+4
+00:00:19,129 --> 00:00:25,038
+Many industrial PCs and controllers ship a TPM 2.0 security chip.
+
+5
+00:00:25,318 --> 00:00:27,246
+Its private key never leaves the chip,
+
+6
+00:00:27,526 --> 00:00:31,810
+and its measurement registers (PCRs) can be extended by software, but never rewritten.
+
+7
+00:00:33,060 --> 00:00:39,887
+QNX 8.0 already ships a TPM broker (tabrm) and the standard tpm2-tools.
+
+8
+00:00:40,167 --> 00:00:45,194
+But nothing in it reaches a TIS TPM. qtpm adds the missing layer:
+
+9
+00:00:45,474 --> 00:00:57,583
+qtpmd, a QNX resource manager at /dev/tpm0, and a standard TCTI, so QNX's own stack runs on it.
+
+10
+00:00:58,833 --> 00:01:06,112
+This is a recorded run of QNX 8.0 in QEMU, with a TPM emulator on the TIS interface.
+
+11
+00:01:06,392 --> 00:01:15,251
+qtpmd maps the TPM registers, serves /dev/tpm0 and gives up root.
+
+12
+00:01:15,531 --> 00:01:22,137
+QNX's tabrm runs on top, and the standard tpm2-tools reach the TPM.
+
+13
+00:01:23,387 --> 00:01:28,670
+The controller loads its logic, and qtpm measures it into PCR 10.
+
+14
+00:01:28,950 --> 00:01:32,107
+At the factory, the plant network key is sealed to that value.
+
+15
+00:01:32,387 --> 00:01:35,940
+On a normal start, the TPM releases the key.
+
+16
+00:01:37,190 --> 00:01:42,484
+Now the logic is replaced: max speed 0.50 becomes 5.00 m/s.
+
+17
+00:01:42,764 --> 00:01:48,848
+The TPM refuses to release the key. The tampered controller cannot join the plant network.
+
+18
+00:01:50,098 --> 00:01:54,905
+In the control room, the operator sends a fresh challenge and checks the signed answer.
+
+19
+00:01:55,185 --> 00:01:58,400
+Before the attack: TRUSTED. After the attack: NOT TRUSTED.
+
+20
+00:01:58,680 --> 00:02:01,246
+Editing the log to hide the change does not help.
+
+21
+00:02:02,496 --> 00:02:07,453
+QNX security policy (secpol) decides who may use the TPM.
+
+22
+00:02:07,733 --> 00:02:17,741
+Even a root process of an untrusted type cannot map the TPM, extend a PCR or get a quote. qtpmd checks every command.
+
+23
+00:02:18,991 --> 00:02:23,844
+Booted through UEFI, the firmware measures the whole QNX boot image (IFS).
+
+24
+00:02:24,124 --> 00:02:31,403
+Same image, same PCR 4. Change one file inside it, and PCR 4 changes.
+
+25
+00:02:32,653 --> 00:02:39,387
+qtpm: an open-source TPM 2.0 system service for QNX 8.0, Apache-2.0.
+
+26
+00:02:39,667 --> 00:02:44,497
+Every result in this video comes from a recorded run, with its raw log in the repository.
