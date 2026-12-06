@@ -1,7 +1,9 @@
-# Demo video — script, scenes and captions (v1)
+# Demo video — script, scenes and captions (v2)
 
-- **Length:** 2:45.3 (limit 3:00). 1920×1080, 24 fps, H.264 + AAC, loudness −16 LUFS.
+- **Length:** 2:49.0 (limit 3:00). 1920×1080, 24 fps, H.264 (BT.709) + AAC, loudness −16 LUFS, true peak ≤ −1.5 dBTP.
 - **Narration:** English, synthetic voice (Piper TTS, voice "Norman", public-domain training data).
+  Each narration line was checked with speech recognition (Whisper small and medium, normal and 0.7× speed)
+  and re-synthesised or reworded where a word was misheard.
 - **Captions:** burned in, and as a separate file `qtpm_captions.srt` (upload it to YouTube as English subtitles).
 - **Honesty rules used in the video**
   - Context scenes are labelled **ILLUSTRATION** or **ARCHITECTURE**.
@@ -24,16 +26,16 @@
   > Narration: synthetic voice (Piper TTS).
 
 ## Scenes
-### 1. `hook` — 0:00.0–0:18.7 (18.7 s) · *Illustration*
+### 1. `hook` — 0:00.0–0:18.9 (18.9 s) · *Illustration*
 
-- **Screen:** Factory line; a USB stick changes max_speed 0.50 → 5.50 on the controller; the operator screen still shows 0.50 · Normal; Stuxnet panel.
+- **Screen:** Factory line; a USB stick changes max_speed 0.50 → 5.00 on the controller; the operator screen still shows 0.50 · Normal; Stuxnet panel.
 - **Source:** —
 - **Narration / captions:**
   - A machine controller runs the same logic for years.
   - If someone quietly changes it, asking the controller is not proof. Compromised software can answer anything.
   - Stuxnet, uncovered in 2010, reprogrammed industrial controllers and hid the altered code from the engineers who checked.
 
-### 2. `tpm` — 0:18.7–0:32.6 (13.9 s) · *Illustration*
+### 2. `tpm` — 0:18.9–0:33.2 (14.4 s) · *Illustration*
 
 - **Screen:** Controller board with a TPM 2.0 chip; panels: private key never leaves the chip; PCRs extend-only (PCR10 = SHA256(PCR10 ‖ measurement)).
 - **Source:** —
@@ -42,7 +44,7 @@
   - Its private key never leaves the chip,
   - and its measurement registers (PCRs) can be extended by software, but never rewritten.
 
-### 3. `gap` — 0:32.6–0:58.4 (25.8 s) · *Architecture*
+### 3. `gap` — 0:33.2–0:58.9 (25.7 s) · *Architecture*
 
 - **Screen:** docs/architecture.svg; the TCTI + qtpmd layer is highlighted.
 - **Source:** docs/architecture.svg
@@ -51,7 +53,7 @@
   - But nothing in it reaches a TIS TPM. qtpm adds the missing layer:
   - qtpmd, a QNX resource manager at /dev/tpm0, and a standard TCTI, so QNX's own stack runs on it.
 
-### 4. `boot` — 0:58.4–1:22.9 (24.6 s) · *Recorded run · log replay*
+### 4. `boot` — 0:58.9–1:23.7 (24.8 s) · *Recorded run · log replay*
 
 - **Screen:** uname, qtpmd start (vendor 0x1014, uid now 98), tabrm start, ls -l /dev/tpm0 /dev/tpmrm0, pidin, tpm2_getrandom.
 - **Source:** docs/evidence/demo/demo_output.txt
@@ -60,49 +62,49 @@
   - qtpmd maps the TPM registers, serves /dev/tpm0 and gives up root.
   - QNX's tabrm runs on top, and the standard tpm2-tools reach the TPM.
 
-### 5. `seal` — 1:22.9–1:36.7 (13.8 s) · *Recorded run · log replay*
+### 5. `seal` — 1:23.7–1:37.5 (13.7 s) · *Recorded run · log replay*
 
 - **Screen:** cat app.bin (max speed 0.50), measure into PCR 10, tpm2_createprimary/pcrread/createpolicy/create/load, tpm2_unseal → factory-net-psk-7f3a91c2.
 - **Source:** docs/evidence/demo/demo_output.txt
 - **Narration / captions:**
   - The controller loads its logic, and qtpm measures it into PCR 10.
   - At the factory, the plant network key is sealed to that value.
-  - On a normal start, the TPM releases the key.
+  - After a normal start, the TPM gives back the key.
 
-### 6. `attack` — 1:36.7–1:49.6 (12.9 s) · *Recorded run · log replay*
+### 6. `attack` — 1:37.5–1:50.8 (13.3 s) · *Recorded run · log replay*
 
 - **Screen:** cat app_v2.bin (max speed 5.00), measure into PCR 10, tpm2_unseal → ERROR: Esys_Unseal(0x99D) … a policy check failed.
 - **Source:** docs/evidence/demo/demo_output.txt
 - **Narration / captions:**
   - Now the logic is replaced: max speed 0.50 becomes 5.00 m/s.
-  - The TPM refuses to release the key. The tampered controller cannot join the plant network.
+  - The TPM refuses to release the key. The modified controller cannot join the plant network.
 
-### 7. `verify` — 1:49.6–2:02.0 (12.4 s) · *Recorded run · log replay*
+### 7. `verify` — 1:50.8–2:05.3 (14.5 s) · *Recorded run · log replay*
 
 - **Screen:** Three verifier outputs side by side + summary chips: TRUSTED / NOT TRUSTED (unknown app_v2.bin) / NOT TRUSTED (forged log).
 - **Source:** docs/evidence/demo/demo_output.txt
 - **Narration / captions:**
   - In the control room, the operator sends a fresh challenge and checks the signed answer.
   - Before the attack: TRUSTED. After the attack: NOT TRUSTED.
-  - Editing the log to hide the change does not help.
+  - A forged measurement list, hiding the change, is also rejected.
 
-### 8. `secpol` — 2:02.0–2:18.5 (16.5 s) · *Recorded run · log replay*
+### 8. `secpol` — 2:05.3–2:21.7 (16.4 s) · *Recorded run · log replay*
 
 - **Screen:** Root process of type intruder_t: TIS mapping, PCR_Extend and Quote denied by policy.
 - **Source:** docs/evidence/k3-enforce/k3_report.txt
 - **Narration / captions:**
   - QNX security policy (secpol) decides who may use the TPM.
-  - Even a root process of an untrusted type cannot map the TPM, extend a PCR or get a quote. qtpmd checks every command.
+  - Even a superuser (root) process of an untrusted type cannot map the TPM, extend a PCR or get a quote. qtpmd checks every command.
 
-### 9. `uefi` — 2:18.5–2:32.2 (13.7 s) · *Recorded run · values*
+### 9. `uefi` — 2:21.7–2:35.8 (14.1 s) · *Recorded run · values*
 
-- **Screen:** PCR 0/2/4/5/7 for image A vs image B; PCR 4 highlighted; note on PCR 5 (GPT rebuilt).
-- **Source:** docs/evidence/k2/A1.pcr, B.pcr
+- **Screen:** PCR 0/2/4/5/7 for image A vs image B; PCR 4 highlighted; notes: image A booted twice gives identical PCRs (A1 = A2); PCR 5 also changes (GPT rebuilt).
+- **Source:** docs/evidence/k2/A1.pcr, A2.pcr, B.pcr
 - **Narration / captions:**
   - Booted through UEFI, the firmware measures the whole QNX boot image (IFS).
   - Same image, same PCR 4. Change one file inside it, and PCR 4 changes.
 
-### 10. `closing` — 2:32.2–2:45.3 (13.1 s) · *Title*
+### 10. `closing` — 2:35.8–2:49.0 (13.2 s) · *Title*
 
 - **Screen:** qtpm · open-source TPM 2.0 system service for QNX OS 8.0 · Apache-2.0 · github.com/lee2017-bit/qtpm · docs/evidence, docs/RESULTS.md
 - **Source:** —
