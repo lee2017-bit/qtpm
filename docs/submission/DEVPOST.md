@@ -75,6 +75,7 @@ PCs and controllers now ship. We wanted QNX 8.0 devices to be able to give that 
   TCTI (`src/tcti_qtpm.c`), and test images made with `mkqnximage` snippets (`tools/pc/k*.sh`).
 - Every claim has a script that builds the image, boots QNX 8.0 in QEMU with swtpm on `tpm-tis`,
   reads the QNX serial console and prints `PASS`/`FAIL`. Raw logs are in `docs/evidence/`.
+- One person, working with AI coding agents for implementation and test automation.
 
 ### QNX technologies used (where to look)
 | QNX feature | Code / evidence |
