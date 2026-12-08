@@ -41,7 +41,7 @@ Both pieces come from the open-source project [qtpm](https://github.com/lee2017-
 
 - How to add your own binaries and files to a QNX 8.0 QEMU image with `mkqnximage` snippets
 - How to attach a TPM 2.0 emulator to QEMU and reach it from QNX
-- What a QNX resource manager looks like from the outside (`/dev/tpm0`, `pidin`)
+- What a QNX resource manager looks like from the outside (`/dev/tpm0`, `pidin`) and inside (registering a path, `io_write`, `io_read`)
 - How to measure software into a PCR, and how PCR-policy sealing works with `tpm2-tools`
 
 ### What you'll need
@@ -290,7 +290,7 @@ qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
 What happened:
 
 1. qtpmd mapped the TPM's register window and read its identity. `0x1014` is IBM's TCG vendor ID, which swtpm reports.
-2. `-S` sends `TPM2_Startup` and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and measured itself into PCRs 0–7; the TPM then answers "already initialized", which qtpmd counts as success. You will see those firmware measurements in a later step.
+2. `-S` sends `TPM2_Startup` and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and recorded boot measurements (you will see non-zero values in PCR 0 and PCR 4); the TPM then answers "already initialized", which qtpmd counts as success. 
 3. It attached `/dev/tpm0` with mode `660`, group `40` (`-m`, `-g`), and then gave up root: it now runs as uid 98 (`-U`), after locking the abilities it no longer needs.
 
 Look at the result:
@@ -417,8 +417,8 @@ cat /tmp/ev.jsonl
 
 ```
   sha256:
-    0 : 0x…  (a non-zero value: the BIOS measured itself)
-    4 : 0x…  (a non-zero value: what the BIOS booted)
+    0 : 0x…  (non-zero: recorded by the BIOS during boot)
+    4 : 0x…  (non-zero: recorded by the BIOS during boot)
 controller-logic v1: max speed 0.50 m/s
   sha256:
     10: 0x0000000000000000000000000000000000000000000000000000000000000000
@@ -549,7 +549,7 @@ You attached a TPM to QNX 8.0, served it with a resource manager, ran QNX's own 
 From here, in the [qtpm repository](https://github.com/lee2017-bit/qtpm):
 
 - **Remote attestation.** Instead of trusting the device's own answer, an operator sends a random challenge and the TPM signs the PCRs together with it (`qtpm -t dev quote <nonce> 10`). `verifier/qtpm_verify.py` on the operator's PC checks the signature, the challenge, the event log and the known-good list. `tools/pc/demo.sh` runs the whole story in one boot.
-- **Who may use the TPM.** `qtpmd -P` checks every TPM command against a QNX security policy (secpol) class `qtpm` (use, extend, quote, unseal, admin), so even a root process of an untrusted type cannot extend a PCR or get a quote. That closes the gap from the previous step. See `tools/pc/k3_secpol.sh`.
+- **Who may use the TPM.** `qtpmd -P` checks every TPM command against a QNX security policy (secpol) class `qtpm` (use, extend, quote, unseal, admin), so even a root process of an untrusted type cannot extend a PCR or get a quote. Together with measured boot (below), this closes the gap you saw in *Replace the app: the TPM refuses*. See `tools/pc/k3_secpol.sh`.
 - **Measured boot.** Booted through UEFI (OVMF), the firmware measures the whole QNX boot image into PCR 4, before any QNX software runs. See `tools/pc/k2_uefi_pcr.sh`.
 
 ### Learn more
