@@ -290,7 +290,7 @@ qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
 What happened:
 
 1. qtpmd mapped the TPM's register window and read its identity. `0x1014` is IBM's TCG vendor ID, which swtpm reports.
-2. `-S` sends `TPM2_Startup` and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and recorded boot measurements (you will see non-zero values in PCR 0 and PCR 4); the TPM then answers "already initialized", which qtpmd counts as success. 
+2. `-S` sends `TPM2_Startup` and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and recorded boot measurements (you will see non-zero values in PCR 0 and PCR 4); the TPM then answers "already initialized", which qtpmd counts as success.
 3. It attached `/dev/tpm0` with mode `660`, group `40` (`-m`, `-g`), and then gave up root: it now runs as uid 98 (`-U`), after locking the abilities it no longer needs.
 
 Look at the result:
