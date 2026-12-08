@@ -31,3 +31,9 @@ The driver follows the QNX DDK driver model (standalone executable, single-threa
 ## Which AI tools have you leveraged while working on this project?
 
 Claude Code (Anthropic) as a coding agent: implementation, QNX build and test automation, documentation and building the demo video. Piper TTS (open source, runs offline) for the video narration. faster-whisper (Whisper) to check that the narration is intelligible.
+
+## Link to your codelab (Best Codelab / Tutorial only)
+
+https://lee2017-bit.github.io/qtpm/qnx-tpm-seal-qemu/
+
+(Source: https://github.com/lee2017-bit/qtpm/tree/main/docs/codelab/qnx-tpm-seal-qemu — written 2026-12-08, verified on QNX 8.0 in QEMU the same day; run log in verification/.)
