@@ -3,7 +3,7 @@
   "format": "html",
   "prefix": "https://storage.googleapis.com",
   "mainga": "UA-49880327-14",
-  "updated": "2026-12-08T09:58:47Z",
+  "updated": "2026-12-08T10:07:57Z",
   "id": "qnx-tpm-seal-qemu",
   "duration": 42,
   "title": "Give QNX 8.0 a TPM: seal a secret to your app on QEMU",

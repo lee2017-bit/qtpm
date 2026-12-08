@@ -86,6 +86,7 @@ ls $QNX_TARGET/x86_64/sbin/tabrm \
 <p>All three files should be listed. If they are missing, install that package into your SDP 8.0 installation: in QNX Software Center, or with its command-line tool (the first path is where the Software Center installer put it on our PC):</p>
 <pre><code>~/qnx/qnxsoftwarecenter/qnxsoftwarecenter_clt -installPackage com.qnx.qnx800.target.security.tcg -destination ~/qnx800
 </code></pre>
+<p>We did not need to run this command: the package was already installed on our PC. If the tool asks you to sign in, add your myQNX account options as described in the QNX Software Center guide.</p>
 <aside class="special"><p> What the SDP does <strong>not</strong> ship is a driver that reaches a TIS TPM like the one QEMU emulates. That missing bottom layer is what qtpm adds. </p>
 </aside>
 
