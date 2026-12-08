@@ -1,0 +1,502 @@
+
+<!doctype html>
+
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <title>Give QNX 8.0 a TPM: seal a secret to your app on QEMU</title>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    .success {
+      color: #1e8e3e;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <google-codelab-analytics gaid="UA-49880327-14" ga4id=""></google-codelab-analytics>
+  <google-codelab codelab-gaid=""
+                  codelab-ga4id=""
+                  id="qnx-tpm-seal-qemu"
+                  title="Give QNX 8.0 a TPM: seal a secret to your app on QEMU"
+                  environment="web"
+                  feedback-link="https://github.com/lee2017-bit/qtpm/issues">
+    
+      <google-codelab-step label="Overview" duration="2">
+        <p>Many industrial PCs and controllers ship a <strong>TPM 2.0</strong> security chip. It can do two things software alone cannot:</p>
+<ul>
+<li>keep a private key that never leaves the chip, and</li>
+<li>keep <strong>PCRs</strong> (Platform Configuration Registers): measurement registers that software can <em>extend</em> but never rewrite.</li>
+</ul>
+<p>Put together, this lets a device <strong>seal</strong> a secret (for example a network key) so the TPM hands it back only while the measured software is the one you approved. If someone replaces the software, the TPM refuses.</p>
+<p>In this codelab you will do that on <strong>QNX 8.0</strong>, with no TPM hardware: QEMU emulates a TPM 2.0 chip (swtpm on QEMU&#39;s <code>tpm-tis</code> device), and you add the QNX pieces that talk to it.</p>
+<p class="image-container"><img alt="qtpm architecture" src="img/fd104dc4306b8c59.png"></p>
+<h2 is-upgraded>What you&#39;ll build</h2>
+<pre><code>tpm2-tools (QNX SDP)  -&gt;  tabrm (QNX SDP, /dev/tpmrm0)  -&gt;  libtss2-tcti-qtpm.so  -&gt;  qtpmd (/dev/tpm0)  -&gt;  TPM 2.0 (TIS, 0xFED40000)
+</code></pre>
+<ul>
+<li><strong>qtpmd</strong>: a small QNX resource manager that owns the TPM&#39;s registers and serves <code>/dev/tpm0</code>.</li>
+<li><strong>libtss2-tcti-qtpm.so</strong>: a standard TSS2 &#34;TCTI&#34; plug-in, so the TPM broker (<code>tabrm</code>) and <code>tpm2-tools</code> that ship with QNX SDP 8.0 can use <code>/dev/tpm0</code>.</li>
+<li>A sealed secret that is released for <code>app.bin</code> and refused after <code>app.bin</code> is replaced.</li>
+</ul>
+<p>Both pieces come from the open-source project <a href="https://github.com/lee2017-bit/qtpm" target="_blank">qtpm</a> (Apache-2.0).</p>
+<h2 class="checklist" is-upgraded>What you&#39;ll learn</h2>
+<ul class="checklist">
+<li>How to add your own binaries and files to a QNX 8.0 QEMU image with <code>mkqnximage</code> snippets</li>
+<li>How to attach a TPM 2.0 emulator to QEMU and reach it from QNX</li>
+<li>What a QNX resource manager looks like from the outside (<code>/dev/tpm0</code>, <code>pidin</code>) and inside (registering a path, <code>io_write</code>, <code>io_read</code>)</li>
+<li>How to measure software into a PCR, and how PCR-policy sealing works with <code>tpm2-tools</code></li>
+</ul>
+<h2 is-upgraded>What you&#39;ll need</h2>
+<ul>
+<li>Ubuntu 22.04 with <code>sudo</code> rights and about 200 MB of free disk space (we tested it in WSL2 on Windows, without KVM)</li>
+<li>QNX SDP 8.0 installed with a free non-commercial license (this codelab assumes <code>~/qnx800</code>). See the codelab <a href="https://qnx.github.io/codelabs/get-non-commercial-qnx-license/" target="_blank">Get a non-commercial QNX license</a></li>
+<li>About 40 minutes, mostly reading: on our PC all the commands together ran in under 3 minutes</li>
+</ul>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Install the host tools" duration="3">
+        <p>Install QEMU, the TPM emulator and a build toolchain:</p>
+<pre><code language="language-bash" class="language-bash">sudo apt update
+sudo apt install -y git build-essential qemu-system-x86 swtpm swtpm-tools
+</code></pre>
+<p>Check them:</p>
+<pre><code language="language-bash" class="language-bash">qemu-system-x86_64 --version | head -1
+swtpm --version
+</code></pre>
+<pre><code>QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
+TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
+</code></pre>
+<p>(These are the versions this codelab was tested with; your Ubuntu package revision may be newer.)</p>
+<h2 is-upgraded>Check the QNX SDP and its TPM packages</h2>
+<p>QNX SDP 8.0 ships the upper half of a TPM stack: the TPM broker <code>tabrm</code>, the TSS2 libraries and <code>tpm2-tools</code>. They are in the SDP package <strong>QNX SDP 8.0 Security - Trusted Computing Group (TCG) support</strong> (<code>com.qnx.qnx800.target.security.tcg</code>).</p>
+<pre><code language="language-bash" class="language-bash">source ~/qnx800/qnxsdp-env.sh
+ls $QNX_TARGET/x86_64/sbin/tabrm \
+   $QNX_TARGET/x86_64/lib/dll/tabrm_rm_mod_intel.so \
+   $QNX_TARGET/x86_64/usr/bin/tpm2_unseal
+</code></pre>
+<p>All three files should be listed. If they are missing, install that package into your SDP 8.0 installation: in QNX Software Center, or with its command-line tool (the first path is where the Software Center installer put it on our PC):</p>
+<pre><code>~/qnx/qnxsoftwarecenter/qnxsoftwarecenter_clt -installPackage com.qnx.qnx800.target.security.tcg -destination ~/qnx800
+</code></pre>
+<aside class="special"><p> What the SDP does <strong>not</strong> ship is a driver that reaches a TIS TPM like the one QEMU emulates. That missing bottom layer is what qtpm adds. </p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Get qtpm and build it with qcc" duration="3">
+        <pre><code language="language-bash" class="language-bash">git clone https://github.com/lee2017-bit/qtpm.git ~/qtpm
+cd ~/qtpm
+source ~/qnx800/qnxsdp-env.sh
+make CC=&#34;qcc -Vgcc_ntox86_64&#34; OUT=build/qnx-x86_64
+file build/qnx-x86_64/qtpm build/qnx-x86_64/qtpmd build/qnx-x86_64/libtss2-tcti-qtpm.so
+</code></pre>
+<pre><code>build/qnx-x86_64/qtpm:                 ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, ...
+build/qnx-x86_64/qtpmd:                ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, ...
+build/qnx-x86_64/libtss2-tcti-qtpm.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, ...
+</code></pre>
+<p><code>/usr/lib/ldqnx-64.so.2</code> tells you these are QNX binaries. What you built:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>File</p>
+</td><td colspan="1" rowspan="1"><p>What it is</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>qtpmd</code></p>
+</td><td colspan="1" rowspan="1"><p>The driver. It maps the TPM&#39;s register window at physical address <code>0xFED40000</code> with <code>mmap_device_memory()</code>, attaches <code>/dev/tpm0</code> as a resource manager, and handles one TPM command per <code>write()</code> with its response on <code>read()</code>. Source: <code>src/qtpmd.c</code></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>libtss2-tcti-qtpm.so</code></p>
+</td><td colspan="1" rowspan="1"><p>A TCTI: the standard plug-in interface the TCG software stack uses to send commands to a TPM. This one sends them to <code>/dev/tpm0</code>. Source: <code>src/tcti_qtpm.c</code></p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>qtpm</code></p>
+</td><td colspan="1" rowspan="1"><p>A small command-line tool: random numbers, PCR read, measure a file into a PCR, signed quotes. Source: <code>tools/qtpm.c</code></p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Build a QNX image with qtpm inside" duration="6">
+        <p><code>mkqnximage</code> builds a QNX 8.0 image for QEMU. First create a default image in a new folder. The build took less than 10 seconds on our PC.</p>
+<pre><code language="language-bash" class="language-bash">mkdir -p ~/qtpm-lab/img &amp;&amp; cd ~/qtpm-lab/img
+source ~/qnx800/qnxsdp-env.sh
+mkqnximage --type=qemu --arch=x86_64 --noprompt --ssh-ident=none --force
+cp output/build/ifs.build base_ifs.build
+cp output/build/system.build base_system.build
+ls output
+</code></pre>
+<p><code>ls output</code> lists <code>build</code>, <code>di.params</code>, <code>disk-qemu</code>, <code>disk-qemu.vmdk</code>, <code>diskimage.out</code>, <code>ifs.bin</code>, <code>inc</code>, <code>option_files</code>, <code>options</code> and <code>procnto-smp-instr.sym</code>. The ones you need are the boot image <code>ifs.bin</code> and the disk <code>disk-qemu.vmdk</code>. The two <code>base_*.build</code> copies record what the default image already contains; you will use them in a moment.</p>
+<h2 is-upgraded>Create the files to add</h2>
+<p>An app to measure (and a &#34;modified&#34; version of it), and a configuration file for the QNX TPM broker:</p>
+<pre><code language="language-bash" class="language-bash">cd ~/qtpm-lab
+printf &#39;controller-logic v1: max speed 0.50 m/s\n&#39; &gt; app.bin
+printf &#39;controller-logic v2: max speed 5.00 m/s\n&#39; &gt; app_v2.bin
+cat &gt; tabrm_qtpm.cfg &lt;&lt;&#39;JSON&#39;
+{
+    &#34;background&#34;: true,
+    &#34;drop_root_ids&#34;: &#34;40:40&#34;,
+    &#34;dev_path_name&#34;: &#34;/dev/tpmrm0&#34;,
+    &#34;tcti_module_name&#34;: &#34;/system/lib/libtss2-tcti-qtpm.so&#34;,
+    &#34;tcti_mod_config&#34;: &#34;/dev/tpm0&#34;,
+    &#34;rm_module_name&#34;: &#34;tabrm_rm_mod_intel.so&#34;,
+    &#34;rm_mod_config&#34;: { &#34;max_sessions&#34;: 16, &#34;max_transient_objects&#34;: 27 }
+}
+JSON
+</code></pre>
+<p>The important lines in <code>tabrm_qtpm.cfg</code>: <code>tcti_module_name</code> tells <code>tabrm</code> to reach the TPM through our TCTI, and <code>tcti_mod_config</code> tells the TCTI which device to open. <code>tabrm</code> itself serves <code>/dev/tpmrm0</code> and drops root to uid/gid 40.</p>
+<h2 is-upgraded>Add them with mkqnximage snippets</h2>
+<p><code>mkqnximage</code> merges extra file lists from <code>local/snippets/</code> in the image folder. Each line is <code>[attributes] path-in-image=path-on-host</code>. <code>system_files.*</code> lines go under <code>/system</code>, <code>data_files.*</code> lines under <code>/data</code>.</p>
+<pre><code language="language-bash" class="language-bash">cd ~/qtpm-lab/img
+source ~/qnx800/qnxsdp-env.sh
+T=$QNX_TARGET/x86_64
+B=~/qtpm/build/qnx-x86_64
+SN=local/snippets; mkdir -p $SN
+have() { grep -qs &#34;$1&#34; base_ifs.build base_system.build; }
+{
+  # qtpm: the driver, the CLI and the TCTI
+  for f in qtpm qtpmd; do echo &#34;[uid=0 gid=0 perms=0755] bin/$f=$B/$f&#34;; done
+  echo &#34;[uid=0 gid=0 perms=0755] lib/libtss2-tcti-qtpm.so=$B/libtss2-tcti-qtpm.so&#34;
+  # QNX&#39;s own TPM stack from the SDP: the broker, its libraries and a few tpm2-tools
+  echo &#34;[uid=0 gid=0 perms=0444] etc/tabrm_qtpm.cfg=$HOME/qtpm-lab/tabrm_qtpm.cfg&#34;
+  echo &#34;[uid=0 gid=0 perms=0755] bin/tabrm=$T/sbin/tabrm&#34;
+  echo &#34;[uid=0 gid=0 perms=0755] lib/dll/tabrm_rm_mod_intel.so=$T/lib/dll/tabrm_rm_mod_intel.so&#34;
+  for l in lib/libtcti_tabrm.so.1 lib/libtss2_helper.so.1 usr/lib/libtss2-mu.so.1 usr/lib/libtss2-sys.so.1 \
+           usr/lib/libtss2-rc.so.1 usr/lib/libtss2-esys.so.1 usr/lib/libtss2-tctildr.so.1 \
+           lib/libsecpol.so.1 usr/lib/libcares.so.8; do
+    n=${l##*/}; have &#34;$n&#34; || echo &#34;[uid=0 gid=0 perms=0755] lib/$n=$T/$l&#34;
+  done
+  for t in getrandom pcrread createprimary createpolicy create load unseal; do
+    echo &#34;[uid=0 gid=0 perms=0755] bin/tpm2_$t=$T/usr/bin/tpm2_$t&#34;
+  done
+} &gt; $SN/system_files.qtpm
+{
+  echo &#34;[uid=0 gid=0 perms=0644] qtpm/app.bin=$HOME/qtpm-lab/app.bin&#34;
+  echo &#34;[uid=0 gid=0 perms=0644] qtpm/app_v2.bin=$HOME/qtpm-lab/app_v2.bin&#34;
+} &gt; $SN/data_files.qtpm
+cat $SN/system_files.qtpm | head -4
+</code></pre>
+<pre><code>[uid=0 gid=0 perms=0755] bin/qtpm=/home/you/qtpm/build/qnx-x86_64/qtpm
+[uid=0 gid=0 perms=0755] bin/qtpmd=/home/you/qtpm/build/qnx-x86_64/qtpmd
+[uid=0 gid=0 perms=0755] lib/libtss2-tcti-qtpm.so=/home/you/qtpm/build/qnx-x86_64/libtss2-tcti-qtpm.so
+[uid=0 gid=0 perms=0444] etc/tabrm_qtpm.cfg=/home/you/qtpm-lab/tabrm_qtpm.cfg
+</code></pre>
+<p>The <code>have</code> check skips libraries the default image already contains, so nothing is listed twice.</p>
+<p>Now rebuild the image with the snippets:</p>
+<pre><code language="language-bash" class="language-bash">mkqnximage --build --noprompt
+ls -l output/ifs.bin output/disk-qemu.vmdk
+</code></pre>
+<pre><code>-rw-r--r-- 1 you you      169 Dec  8 15:13 output/disk-qemu.vmdk
+-rw-r--r-- 1 you you 10933276 Dec  8 15:13 output/ifs.bin
+</code></pre>
+<p>(Your dates differ.) Don&#39;t worry about the 169 bytes: <code>disk-qemu.vmdk</code> only describes the disk, and the disk data is in <code>output/disk-qemu</code> next to it. Your files went onto that disk.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Boot QNX with a virtual TPM" duration="4">
+        <p>Start the TPM emulator. It listens on a UNIX socket; QEMU will connect to it.</p>
+<pre><code language="language-bash" class="language-bash">mkdir -p ~/qtpm-lab/tpm &amp;&amp; cd ~/qtpm-lab
+swtpm socket --tpm2 --tpmstate dir=tpm --ctrl type=unixio,path=tpm/sock \
+      --daemon --pid file=tpm/swtpm.pid --log file=tpm/swtpm.log
+</code></pre>
+<aside class="warning"><p> UNIX socket paths must be shorter than 108 bytes. That is why the socket path is relative (<code>tpm/sock</code>): run QEMU from the same folder. </p>
+</aside>
+<p>Boot QNX. The <code>-chardev ... -tpmdev ... -device tpm-tis</code> arguments give the virtual machine a TPM 2.0 at the standard TIS address <code>0xFED40000</code>, backed by swtpm. <code>-serial mon:stdio</code> brings the QNX console to your terminal.</p>
+<pre><code language="language-bash" class="language-bash">cd ~/qtpm-lab
+ACCEL=&#34;-accel tcg -cpu max&#34;; [ -w /dev/kvm ] &amp;&amp; ACCEL=&#34;-enable-kvm -cpu host&#34;
+qemu-system-x86_64 $ACCEL -m 1G -smp 2 \
+  -kernel img/output/ifs.bin -drive file=img/output/disk-qemu.vmdk,if=ide,id=drv0 \
+  -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
+  -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
+  -chardev socket,id=chrtpm,path=tpm/sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0 \
+  -display none -serial mon:stdio -no-reboot
+</code></pre>
+<p>Without KVM (in WSL2, <code>/dev/kvm</code> is often not writable for your user) QEMU emulates the CPU. Even so, QNX finished starting in about 10 seconds on our PC. You will see (shortened):</p>
+<pre><code>---&gt; Starting slogger2
+---&gt; Starting PCI Services
+---&gt; Starting fsevmgr
+# ---&gt; Starting devb
+---&gt; Mounting file systems
+...
+---&gt; Starting Networking
+---&gt; Starting sshd
+---&gt; Starting misc
+
+To exit QEMU, type &lt;ctrl&gt;a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+</code></pre>
+<p>Press <strong>Enter</strong> to get the <code>#</code> prompt. (A <code>#</code> also shows up early among the start-up lines: the console shell starts before the rest of the system.) Then check that you are on QNX 8.0:</p>
+<pre><code language="language-bash" class="language-bash">uname -a
+</code></pre>
+<pre><code>QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+</code></pre>
+<aside class="special"><p> To leave QEMU at any time, press <strong>Ctrl-A</strong>, then <strong>X</strong>. </p>
+</aside>
+<p>The TPM is there, but nothing on QNX talks to it yet: there is no <code>/dev/tpm0</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Start the TPM driver (qtpmd)" duration="3">
+        <p>All the following commands run on the QNX prompt.</p>
+<pre><code language="language-bash" class="language-bash">qtpmd -S -U 98:98 -g 40 -m 0660
+</code></pre>
+<pre><code>qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+</code></pre>
+<p>What happened:</p>
+<ol type="1">
+<li>qtpmd mapped the TPM&#39;s register window and read its identity. <code>0x1014</code> is IBM&#39;s TCG vendor ID, which swtpm reports.</li>
+<li><code>-S</code> sends <code>TPM2_Startup</code> and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and recorded boot measurements (you will see non-zero values in PCR 0 and PCR 4); the TPM then answers &#34;already initialized&#34;, which qtpmd counts as success.</li>
+<li>It attached <code>/dev/tpm0</code> with mode <code>660</code>, group <code>40</code> (<code>-m</code>, <code>-g</code>), and then gave up root: it now runs as uid 98 (<code>-U</code>), after locking the abilities it no longer needs.</li>
+</ol>
+<p>Look at the result:</p>
+<pre><code language="language-bash" class="language-bash">ls -l /dev/tpm0
+pidin -F &#39;%a %U %N&#39; | grep qtpmd
+qtpm -t dev random 16
+</code></pre>
+<pre><code>crw-rw----  1 root 40 0,   1 2026-12-08 06:14 /dev/tpm0
+  565250         98 qtpmd
+ce711cd0e763492cdc3b028e4e2fbe0f
+</code></pre>
+<p>(Your date, process ID and random bytes differ.) <code>/dev/tpm0</code> is a path that qtpmd registered with the QNX process manager. When <code>qtpm</code> opens it and writes a TPM command, the QNX kernel delivers that as a message to qtpmd, which runs the command on the TPM and replies. One process owns the hardware; every client goes through it.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Look inside the resource manager" duration="4">
+        <p>You did not write a kernel driver: on QNX, drivers are ordinary processes. qtpmd becomes &#34;the TPM driver&#34; in three moves, all in <a href="https://github.com/lee2017-bit/qtpm/blob/main/src/qtpmd.c" target="_blank"><code>src/qtpmd.c</code></a> (shortened here; <code>...</code> marks removed lines).</p>
+<p><strong>1. Map the hardware and register a path.</strong> The TIS register window is mapped with <code>mmap_device_memory()</code> (in <code>src/regs_mmio.c</code>), then the process registers <code>/dev/tpm0</code> with its own read and write handlers:</p>
+<pre><code language="language-c" class="language-c">iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &amp;cfuncs, _RESMGR_IO_NFUNCS, &amp;iofuncs);
+iofuncs.read = io_read;
+iofuncs.write = io_write;
+iofuncs.notify = io_notify;
+iofunc_attr_init(&amp;g_attr, S_IFCHR | mode, NULL, NULL);
+...
+if (secpol_resmgr_attach(NULL, dpp, &amp;rattr, path, _FTYPE_ANY, 0, &amp;cfuncs, &amp;iofuncs, &amp;g_attr, &amp;perms_set) == -1) {
+    LOG(&#34;secpol_resmgr_attach(%s): %s&#34;, path, strerror(errno)); return 1;
+}
+drop_privileges(runas);
+</code></pre>
+<p><strong>2. A write is one TPM command.</strong> When a client calls <code>write()</code> on <code>/dev/tpm0</code>, the kernel delivers it to qtpmd as a message, and <code>io_write</code> runs it on the TPM:</p>
+<pre><code language="language-c" class="language-c">static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *o) {
+    ...
+    size_t n = _IO_WRITE_GET_NBYTES(msg);
+    if (o-&gt;rsp_len) return EBUSY;                     /* previous response not read */
+    if (n &lt; 10 || n &gt; QTPM_MAX_COMMAND) return EINVAL;
+    if (resmgr_msgget(ctp, g_cmd, n, sizeof msg-&gt;i) != (ssize_t)n) return EIO;
+    if (be32(g_cmd + 2) != n) return EINVAL;          /* one whole command per write */
+    ...
+    int r = g_tpm.transmit(g_tpm.ctx, g_cmd, n, o-&gt;rsp, sizeof o-&gt;rsp, &amp;rl);
+    ...
+    o-&gt;rsp_len = rl; o-&gt;rsp_off = 0;
+</code></pre>
+<p><strong>3. A read returns the response</strong> kept for that open file (<code>o</code>), so two clients never see each other&#39;s answers:</p>
+<pre><code language="language-c" class="language-c">    size_t want = _IO_READ_GET_NBYTES(msg), left = o-&gt;rsp_len - o-&gt;rsp_off;
+    size_t n = want &lt; left ? want : left;
+    SETIOV(ctp-&gt;iov, o-&gt;rsp + o-&gt;rsp_off, n);
+</code></pre>
+<p>The main loop is single-threaded (<code>dispatch_block()</code> then <code>dispatch_handler()</code>), so TPM commands from all clients run one at a time, which is what a TPM needs. The same shape (a standalone process, a single-threaded resource manager, a hardware-specific part) is how the QNX Driver Development Kit structures its drivers.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Put QNX&#39;s TPM stack on top" duration="3">
+        <p>Start the broker that comes with QNX SDP 8.0, using the configuration you added to the image:</p>
+<pre><code language="language-bash" class="language-bash">tabrm -C /system/etc/tabrm_qtpm.cfg
+ls -l /dev/tpmrm0
+pidin -F &#39;%a %U %N&#39; | grep -E &#39;qtpmd|tabrm&#39;
+</code></pre>
+<pre><code>nr--r--r--  1 root root 0 2026-12-08 06:15 /dev/tpmrm0
+  565250         98 qtpmd
+  602130         40 tabrm
+</code></pre>
+<p><code>tabrm</code> loaded <code>libtss2-tcti-qtpm.so</code>, which talks to <code>/dev/tpm0</code>. <code>tabrm</code> adds what a broker is for: it shares the TPM between many clients and swaps their keys and sessions in and out of the TPM&#39;s few slots.</p>
+<p>Point <code>tpm2-tools</code> at the broker and ask the TPM for random bytes:</p>
+<pre><code language="language-bash" class="language-bash">export TPM2TOOLS_TCTI=libtcti_tabrm.so.1
+tpm2_getrandom --hex 16; echo
+</code></pre>
+<pre><code>474b305c4ec5ec5c95cebe9c24fc77ea
+</code></pre>
+<p>(Your random bytes differ.)</p>
+<p>The whole chain works: <code>tpm2-tools -> tabrm -> qtpmd -> TPM</code>.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Measure your app into PCR 10" duration="3">
+        <p>A PCR starts at all zeros after a reset. It can only be changed by <strong>extending</strong> it:</p>
+<pre><code>PCR_new = SHA-256( PCR_old || measurement )
+</code></pre>
+<p>There is no command to set or undo a PCR. That is what makes it trustworthy: if the bad software is measured, the record of it stays until the next reset.</p>
+<p>First look at what the firmware already measured, then read PCR 10, measure the app into it, and read it again:</p>
+<pre><code language="language-bash" class="language-bash">tpm2_pcrread sha256:0,4
+cat /data/qtpm/app.bin
+tpm2_pcrread sha256:10
+qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+tpm2_pcrread sha256:10
+cat /tmp/ev.jsonl
+</code></pre>
+<pre><code>  sha256:
+    0 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x1EB9AA21337CC1FA31CE5F56900D7BF59B9DDA366823095AED06544CAA2557CA
+controller-logic v1: max speed 0.50 m/s
+  sha256:
+    10: 0x0000000000000000000000000000000000000000000000000000000000000000
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+  sha256:
+    10: 0xFA221469BC241F1E281AEC18492270CD730EADB035856348E08B128A8533E3C9
+{&#34;pcr&#34;:10,&#34;digest&#34;:&#34;f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12&#34;,&#34;name&#34;:&#34;/data/qtpm/app.bin&#34;}
+</code></pre>
+<p>PCR 0 and PCR 4 are not zero: the BIOS (SeaBIOS) recorded measurements in them during boot, before QNX started. We got the same two values on every boot, with both Ubuntu QEMU 6.2 package revisions we tried; another QEMU version may give other values.</p>
+<p><code>f733...bd12</code> is the SHA-256 of <code>app.bin</code>, and <code>FA22...E3C9</code> is the new PCR value. You can check both on your Ubuntu host (in a second terminal):</p>
+<pre><code language="language-bash" class="language-bash">cd ~/qtpm-lab
+sha256sum app.bin
+python3 -c &#34;import hashlib; d=hashlib.sha256(open(&#39;app.bin&#39;,&#39;rb&#39;).read()).digest(); print(hashlib.sha256(bytes(32)+d).hexdigest())&#34;
+</code></pre>
+<pre><code>f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12  app.bin
+fa221469bc241f1e281aec18492270cd730eadb035856348e08b128a8533e3c9
+</code></pre>
+<p><code>/tmp/ev.jsonl</code> is the event log: the list of what was measured. A remote verifier replays it to check the PCR value the TPM signs (see <em>Next steps</em>).</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Seal a secret to PCR 10" duration="4">
+        <p>Imagine this is the factory: the device is in its approved state, and you want to give it a network key that it should only be able to use in this state.</p>
+<pre><code language="language-bash" class="language-bash">echo &#34;factory-net-psk-7f3a91c2&#34; &gt; /tmp/netkey
+tpm2_createprimary -Q -C o -G ecc -c /tmp/prim.ctx
+tpm2_pcrread -Q -o /tmp/pcr10.bin sha256:10
+tpm2_createpolicy -Q --policy-pcr -l sha256:10 -f /tmp/pcr10.bin -L /tmp/pcr10.policy
+tpm2_create -Q -C /tmp/prim.ctx -L /tmp/pcr10.policy -i /tmp/netkey -u /tmp/seal.pub -r /tmp/seal.priv
+tpm2_load -Q -C /tmp/prim.ctx -u /tmp/seal.pub -r /tmp/seal.priv -c /tmp/seal.ctx
+rm /tmp/netkey
+</code></pre>
+<p>Step by step:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>Command</p>
+</td><td colspan="1" rowspan="1"><p>What it does</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>tpm2_createprimary</code></p>
+</td><td colspan="1" rowspan="1"><p>Creates a primary key in the owner hierarchy. Its private part never leaves the TPM; it wraps the objects below.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>tpm2_pcrread -o</code></p>
+</td><td colspan="1" rowspan="1"><p>Saves the current PCR 10 value.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>tpm2_createpolicy --policy-pcr</code></p>
+</td><td colspan="1" rowspan="1"><p>Computes a policy: &#34;PCR 10 must equal this value&#34;.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>tpm2_create -i ... -L ...</code></p>
+</td><td colspan="1" rowspan="1"><p>Seals the secret under the primary key with that policy. <code>seal.priv</code> is encrypted by the TPM and useless without it.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>tpm2_load</code></p>
+</td><td colspan="1" rowspan="1"><p>Loads the sealed object into the TPM.</p>
+</td></tr>
+</table>
+<p>The plain secret is deleted. Now, on a normal start, the device asks for it:</p>
+<pre><code language="language-bash" class="language-bash">tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+</code></pre>
+<pre><code>factory-net-psk-7f3a91c2
+</code></pre>
+<p>The TPM checked PCR 10 against the policy and released the secret.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Replace the app: the TPM refuses" duration="2">
+        <p>Now an attacker replaces the app with one that drives ten times faster, and it is measured when it starts:</p>
+<pre><code language="language-bash" class="language-bash">cat /data/qtpm/app_v2.bin
+qtpm -t dev measure 10 /data/qtpm/app_v2.bin /tmp/ev.jsonl
+tpm2_pcrread sha256:10
+tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+</code></pre>
+<pre><code>controller-logic v2: max speed 5.00 m/s
+measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f
+  sha256:
+    10: 0x5D10EAC41EED1C05E273AFE8E174533149CEF4F121AEA97761B9EFB5A959EEE0
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+</code></pre>
+<p><code>0x99D</code> is the TPM&#39;s answer: the policy session does not match, because PCR 10 is no longer the approved value. Software on QNX cannot fix that, even as root: there is no command to set PCR 10 back. Only a reset followed by measuring the approved app again brings the value back.</p>
+<p>This is the core of how a device can keep a credential only while it runs approved software.</p>
+<aside class="warning"><p> In this lab you measured the app by hand, so you also see the limit: whoever can extend PCR 10 decides what gets measured. After a reboot, an attacker with root could run the modified app but measure the hash of the approved one, and the secret would unseal. A real system closes that gap by measuring from a component the attacker cannot change (the firmware or a verified boot image, before the app starts) and by limiting who may extend PCRs. Both are in <em>Next steps</em>. </p>
+</aside>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Clean up" duration="1">
+        <p>Leave QEMU with <strong>Ctrl-A</strong>, then <strong>X</strong>. QEMU prints <code>QEMU: Terminated</code>. swtpm stops by itself when QEMU disconnects. Check on the host:</p>
+<pre><code language="language-bash" class="language-bash">pgrep -a swtpm || echo &#34;swtpm has stopped&#34;
+</code></pre>
+<pre><code>swtpm has stopped
+</code></pre>
+<p>If a <code>swtpm</code> line is listed instead (for example because QEMU never started), stop it with <code>kill</code> and that process ID. To boot again, start swtpm again first (the command in <em>Boot QNX with a virtual TPM</em>). The TPM state lives in <code>~/qtpm-lab/tpm</code>; delete that folder to start with a fresh TPM.</p>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Troubleshooting" duration="2">
+        <table>
+<tr><td colspan="1" rowspan="1"><p>What you see</p>
+</td><td colspan="1" rowspan="1"><p>What it means / what to do</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>qemu-system-x86_64: -chardev socket,id=chrtpm,path=tpm/sock: Failed to connect to 'tpm/sock': No such file or directory</code></p>
+</td><td colspan="1" rowspan="1"><p>swtpm is not running: it stops when QEMU exits. Start swtpm again (the command in <em>Boot QNX with a virtual TPM</em>), then QEMU.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>qtpmd: no TPM at 0xfed40000: ...</code></p>
+</td><td colspan="1" rowspan="1"><p>QEMU has no TPM device. Check the <code>-chardev ... -tpmdev ... -device tpm-tis</code> line, and that swtpm was running before QEMU started.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>qtpmd: map TIS window at 0xfed40000: ... (needs PROCMGR_AID_MEM_PHYS)</code></p>
+</td><td colspan="1" rowspan="1"><p>qtpmd must be started as root (it gives root up after start-up).</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>slog2info</code> shows <code>tabrm: resource manager initialization failed</code> after <code>Can't load TCTI module ... (Library cannot be found)</code></p>
+</td><td colspan="1" rowspan="1"><p><code>tabrm</code> could not load the TCTI named in <code>tabrm_qtpm.cfg</code>. Check that <code>/system/lib/libtss2-tcti-qtpm.so</code> is in the image and that <code>/dev/tpm0</code> exists before you start <code>tabrm</code>.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>ERROR: Esys_Unseal(0x99D) ... a policy check failed</code> before you replaced the app</p>
+</td><td colspan="1" rowspan="1"><p>PCR 10 changed after sealing (for example <code>measure</code> ran twice). PCR 10 only goes back to zero after a reboot: reboot, measure <code>app.bin</code> once, and seal again.</p>
+</td></tr>
+</table>
+
+
+      </google-codelab-step>
+    
+      <google-codelab-step label="Next steps" duration="2">
+        <p>You attached a TPM to QNX 8.0, served it with a resource manager, ran QNX&#39;s own TPM stack on it, and sealed a secret to measured software.</p>
+<p>From here, in the <a href="https://github.com/lee2017-bit/qtpm" target="_blank">qtpm repository</a>:</p>
+<ul>
+<li><strong>Remote attestation.</strong> Instead of trusting the device&#39;s own answer, an operator sends a random challenge and the TPM signs the PCRs together with it (<code>qtpm -t dev quote <nonce> 10</code>). <code>verifier/qtpm_verify.py</code> on the operator&#39;s PC checks the signature, the challenge, the event log and the known-good list. <code>tools/pc/demo.sh</code> runs the whole story in one boot.</li>
+<li><strong>Who may use the TPM. </strong><code>qtpmd -P</code> checks every TPM command against a QNX security policy (secpol) class <code>qtpm</code> (use, extend, quote, unseal, admin), so even a root process of an untrusted type cannot extend a PCR or get a quote. Together with measured boot (below), this closes the gap you saw in <em>Replace the app: the TPM refuses</em>. See <code>tools/pc/k3_secpol.sh</code>.</li>
+<li><strong>Measured boot.</strong> Booted through UEFI (OVMF), the firmware measures the whole QNX boot image into PCR 4, before any QNX software runs. See <code>tools/pc/k2_uefi_pcr.sh</code>.</li>
+</ul>
+<h2 is-upgraded>Learn more</h2>
+<ul>
+<li><a href="https://www.qnx.com/developers/docs/qnxeverywhere/index.html" target="_blank">QNX Everywhere documentation</a></li>
+<li><a href="https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.ddk/topic/about.html" target="_blank">Driver Development Kit (DDK) guide</a></li>
+<li><a href="https://trustedcomputinggroup.org/resource/tpm-library-specification/" target="_blank">TCG TPM 2.0 Library specification</a></li>
+<li><a href="https://github.com/tpm2-software/tpm2-tools" target="_blank">tpm2-tools</a></li>
+</ul>
+
+
+      </google-codelab-step>
+    
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+  <script src="//support.google.com/inapp/api.js"></script>
+
+</body>
+</html>

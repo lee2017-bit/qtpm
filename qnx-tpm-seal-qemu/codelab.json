@@ -1,0 +1,26 @@
+{
+  "environment": "web",
+  "format": "html",
+  "prefix": "https://storage.googleapis.com",
+  "mainga": "UA-49880327-14",
+  "updated": "2026-12-08T09:58:47Z",
+  "id": "qnx-tpm-seal-qemu",
+  "duration": 42,
+  "title": "Give QNX 8.0 a TPM: seal a secret to your app on QEMU",
+  "authors": "lee2017-bit",
+  "summary": "Attach a virtual TPM 2.0 to QNX 8.0 in QEMU, serve it at /dev/tpm0 with a resource manager, run QNX’s own tpm2-tools on it, and seal a secret that a modified app can no longer unseal.",
+  "source": "qnx-tpm-seal-qemu.md",
+  "theme": "",
+  "status": [
+    "published"
+  ],
+  "category": [
+    "security",
+    "drivers"
+  ],
+  "tags": [
+    "intermediate"
+  ],
+  "feedback": "https://github.com/lee2017-bit/qtpm/issues",
+  "url": "qnx-tpm-seal-qemu"
+}
