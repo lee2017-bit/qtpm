@@ -70,7 +70,7 @@ swtpm --version
 ```
 
 ```
-QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
 TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
 ```
 
@@ -217,8 +217,8 @@ ls -l output/ifs.bin output/disk-qemu.vmdk
 ```
 
 ```
--rw-r--r-- 1 you you      169 Dec  8 14:22 output/disk-qemu.vmdk
--rw-r--r-- 1 you you 10933276 Dec  8 14:22 output/ifs.bin
+-rw-r--r-- 1 you you      169 Dec  8 15:13 output/disk-qemu.vmdk
+-rw-r--r-- 1 you you 10933276 Dec  8 15:13 output/ifs.bin
 ```
 
 (Your dates differ.) Don't worry about the 169 bytes: `disk-qemu.vmdk` only describes the disk, and the disk data is in `output/disk-qemu` next to it. Your files went onto that disk.
@@ -321,9 +321,9 @@ qtpm -t dev random 16
 ```
 
 ```
-crw-rw----  1 root 40 0,   1 2026-12-08 05:22 /dev/tpm0
+crw-rw----  1 root 40 0,   1 2026-12-08 06:14 /dev/tpm0
   565250         98 qtpmd
-617253e79aa2ef548b7b91a31179a35a
+ce711cd0e763492cdc3b028e4e2fbe0f
 ```
 
 (Your date, process ID and random bytes differ.) `/dev/tpm0` is a path that qtpmd registered with the QNX process manager. When `qtpm` opens it and writes a TPM command, the QNX kernel delivers that as a message to qtpmd, which runs the command on the TPM and replies. One process owns the hardware; every client goes through it.
@@ -390,7 +390,7 @@ pidin -F '%a %U %N' | grep -E 'qtpmd|tabrm'
 ```
 
 ```
-nr--r--r--  1 root root 0 2026-12-08 05:23 /dev/tpmrm0
+nr--r--r--  1 root root 0 2026-12-08 06:15 /dev/tpmrm0
   565250         98 qtpmd
   602130         40 tabrm
 ```
@@ -405,7 +405,7 @@ tpm2_getrandom --hex 16; echo
 ```
 
 ```
-17917fcdda08a35703f6844eaf1dbdde
+474b305c4ec5ec5c95cebe9c24fc77ea
 ```
 
 (Your random bytes differ.)
@@ -449,7 +449,7 @@ measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280
 {"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
 ```
 
-PCR 0 and PCR 4 are not zero: the BIOS (SeaBIOS) recorded measurements in them during boot, before QNX started. We got the same two values on every boot with QEMU 6.2; another QEMU version gives other values.
+PCR 0 and PCR 4 are not zero: the BIOS (SeaBIOS) recorded measurements in them during boot, before QNX started. We got the same two values on every boot, with both Ubuntu QEMU 6.2 package revisions we tried; another QEMU version may give other values.
 
 `f733…bd12` is the SHA-256 of `app.bin`, and `FA22…E3C9` is the new PCR value. You can check both on your Ubuntu host (in a second terminal):
 

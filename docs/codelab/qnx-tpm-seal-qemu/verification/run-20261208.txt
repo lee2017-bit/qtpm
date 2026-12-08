@@ -13,27 +13,30 @@ Method: every bash block of the codelab, in order, with no other commands in bet
 - The only change to the commands: ~/qtpm -> ~/tutorial-check/qtpm and ~/qtpm-lab -> ~/tutorial-check/qtpm-lab.
 - The home folder is shown as /home/you.
 
-Not run:
-- `sudo apt ...`: sudo asks for the user's password. The packages were already installed (see the dpkg check).
-- The optional qnxsoftwarecenter_clt command: the TCG files were already present.
+The two `sudo apt ...` lines ask for the user's password. The user ran them in their own terminal just before
+this run. That output is at the end of this file. It upgraded QEMU from 6.2+dfsg-2ubuntu6.31 to 6.32.
+An earlier run of the same commands with 6.31 gave exactly the same PCR values, hashes, secret and
+0x99D error. Only the version line, timings, dates, process IDs and random bytes differed.
+
+Not run: the optional qnxsoftwarecenter_clt command, because the TCG files were already present.
 
 Lines in [brackets] were added by the driver. Their times include the driver's wait for quiet output.
 "SIDE CHECK" is not a tutorial step: it records what a reader sees when booting again without restarting swtpm.
 
-Machine time for the whole run: 169 s (QEMU start to "Startup complete": 7.7 s).
+Machine time for the whole run: 146 s (QEMU start to "Startup complete": 5.0 s).
 ------------------------------------------------------------------------------------------------
-run started 2026-12-08 14:21:50, paste mode block
+run started 2026-12-08 15:13:48, paste mode block
 
 ===== HOST: Install the host tools (apt)
 $ sudo apt update
 $ sudo apt install -y git build-essential qemu-system-x86 swtpm swtpm-tools
-[not run by the driver: sudo asks for a password; the packages are already installed:]
+[run by the user in their own terminal just before this run (sudo asks for a password); their output is at the end of this file. Installed versions now:]
 
 ===== HOST: (check) packages already installed
 $ dpkg -l git build-essential qemu-system-x86 swtpm swtpm-tools | awk '/^ii/{print $1, $2, $3}'
 ii build-essential 12.9ubuntu3
-ii git 1:2.34.1-1ubuntu1.18
-ii qemu-system-x86 1:6.2+dfsg-2ubuntu6.31
+ii git 1:2.34.1-1ubuntu1.20
+ii qemu-system-x86 1:6.2+dfsg-2ubuntu6.32
 ii swtpm 0.6.3-0ubuntu3.3
 ii swtpm-tools 0.6.3-0ubuntu3.3
 [exit 0, 0.0 s]
@@ -41,9 +44,9 @@ ii swtpm-tools 0.6.3-0ubuntu3.3
 ===== HOST: Install the host tools
 $ qemu-system-x86_64 --version | head -1
 $ swtpm --version
-QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)
 TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
-[exit 0, 0.1 s]
+[exit 0, 0.0 s]
 
 ===== HOST: Install the host tools
 $ source ~/qnx800/qnxsdp-env.sh
@@ -82,7 +85,7 @@ qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -shared -fPIC -Wl,-
 build/qnx-x86_64/qtpm:                 ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=6603bdbdf5d3983b7cbda5b46a7e66d4, with debug_info, not stripped
 build/qnx-x86_64/qtpmd:                ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=2969897ba2ecc34b9a2912e42b6b549a, with debug_info, not stripped
 build/qnx-x86_64/libtss2-tcti-qtpm.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[md5/uuid]=2a77dde92320242502f75f9e87811d96, with debug_info, not stripped
-[exit 0, 3.1 s]
+[exit 0, 5.3 s]
 
 ===== HOST: Build a QNX image with qtpm inside
 $ mkdir -p ~/tutorial-check/qtpm-lab/img && cd ~/tutorial-check/qtpm-lab/img
@@ -134,7 +137,7 @@ inc
 option_files
 options
 procnto-smp-instr.sym
-[exit 0, 5.4 s]
+[exit 0, 2.5 s]
 
 ===== HOST: Build a QNX image with qtpm inside
 $ cd ~/tutorial-check/qtpm-lab
@@ -223,9 +226,9 @@ Options with non-default values:
 
 
 For full list of options, run "mkqnximage --options"
--rw-r--r-- 1 you you      169 Dec  8 14:22 output/disk-qemu.vmdk
--rw-r--r-- 1 you you 10933276 Dec  8 14:22 output/ifs.bin
-[exit 0, 2.2 s]
+-rw-r--r-- 1 you you      169 Dec  8 15:13 output/disk-qemu.vmdk
+-rw-r--r-- 1 you you 10933276 Dec  8 15:13 output/ifs.bin
+[exit 0, 1.3 s]
 
 ===== HOST: Boot QNX with a virtual TPM
 $ mkdir -p ~/tutorial-check/qtpm-lab/tpm && cd ~/tutorial-check/qtpm-lab
@@ -274,7 +277,7 @@ QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 uname -a
 QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 # 
-[prompt after 13.5 s]
+[prompt after 12.0 s]
 
 ===== QNX: Start the TPM driver (qtpmd)
 qtpmd -S -U 98:98 -g 40 -m 0660
@@ -286,28 +289,28 @@ qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
 
 ===== QNX: Start the TPM driver (qtpmd)
 ls -l /dev/tpm0
-crw-rw----  1 root 40 0,   1 2026-12-08 05:22 /dev/tpm0
+crw-rw----  1 root 40 0,   1 2026-12-08 06:14 /dev/tpm0
 # pidin -F '%a %U %N' | grep qtpmd
   565250         98 qtpmd             
 # qtpm -t dev random 16
-617253e79aa2ef548b7b91a31179a35a
+ce711cd0e763492cdc3b028e4e2fbe0f
 # 
 [prompt after 12.0 s]
 
 ===== QNX: Put QNX's TPM stack on top
 tabrm -C /system/etc/tabrm_qtpm.cfg
 # ls -l /dev/tpmrm0
-nr--r--r--  1 root root 0 2026-12-08 05:23 /dev/tpmrm0
+nr--r--r--  1 root root 0 2026-12-08 06:15 /dev/tpmrm0
 # pidin -F '%a %U %N' | grep -E 'qtpmd|tabrm'
   565250         98 qtpmd             
   602130         40 tabrm             
 # 
-[prompt after 13.5 s]
+[prompt after 12.0 s]
 
 ===== QNX: Put QNX's TPM stack on top
 export TPM2TOOLS_TCTI=libtcti_tabrm.so.1
 # tpm2_getrandom --hex 16; echo
-17917fcdda08a35703f6844eaf1dbdde
+474b305c4ec5ec5c95cebe9c24fc77ea
 # 
 [prompt after 12.0 s]
 
@@ -329,7 +332,7 @@ measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280
 # cat /tmp/ev.jsonl
 {"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
 # 
-[prompt after 25.8 s]
+[prompt after 12.0 s]
 
 ===== HOST: Measure your app into PCR 10 (second terminal on the host)
 $ cd ~/tutorial-check/qtpm-lab
@@ -368,7 +371,7 @@ measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18f
 ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
 ERROR: Unable to run tpm2_unseal
 # 
-[prompt after 13.7 s]
+[prompt after 12.0 s]
 
 ===== QNX: Clean up: Ctrl-A, X
 QEMU: Terminated
@@ -392,4 +395,45 @@ $ du -sh ~/tutorial-check
 179M	/home/you/tutorial-check
 [exit 0, 0.0 s]
 
-{"start": 0.0, "block1_s": 0.1, "block2_s": 0.0, "block3_s": 3.1, "block4_s": 5.4, "block5_s": 0.0, "block6_s": 0.1, "block7_s": 2.2, "block8_s": 0.0, "qemu_start": 10.9, "boot_complete": 18.6, "boot_prompt": 41.6, "block16_s": 0.0, "qemu_exit": 168.2, "end": 169.3}
+{"start": 0.0, "block1_s": 0.0, "block2_s": 0.0, "block3_s": 5.3, "block4_s": 2.5, "block5_s": 0.0, "block6_s": 0.0, "block7_s": 1.3, "block8_s": 0.0, "qemu_start": 9.1, "boot_complete": 14.1, "boot_prompt": 37.2, "block16_s": 0.0, "qemu_exit": 145.3, "end": 146.4}
+
+------------------------------------------------------------------------------------------------
+Install the host tools: the user's own terminal, just before the run ('...' marks lines left out)
+
+$ sudo apt update
+[sudo] password for you:
+Hit:1 http://archive.ubuntu.com/ubuntu jammy InRelease
+Get:2 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+...
+Fetched 29.1 MB in 58s (501 kB/s)
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+102 packages can be upgraded. Run 'apt list --upgradable' to see them.
+$ sudo apt install -y git build-essential qemu-system-x86 swtpm swtpm-tools
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+build-essential is already the newest version (12.9ubuntu3).
+build-essential set to manually installed.
+swtpm is already the newest version (0.6.3-0ubuntu3.3).
+swtpm-tools is already the newest version (0.6.3-0ubuntu3.3).
+The following additional packages will be installed:
+  qemu-block-extra qemu-system-common qemu-system-data qemu-system-gui qemu-utils
+Suggested packages:
+  git-daemon-run | git-daemon-sysvinit git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki git-svn samba vde2
+  debootstrap
+The following packages will be upgraded:
+  git qemu-block-extra qemu-system-common qemu-system-data qemu-system-gui qemu-system-x86 qemu-utils
+7 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.
+Need to get 18.5 MB of archives.
+After this operation, 4096 B of additional disk space will be used.
+...
+Unpacking git (1:2.34.1-1ubuntu1.20) over (1:2.34.1-1ubuntu1.18) ...
+Unpacking qemu-system-x86 (1:6.2+dfsg-2ubuntu6.32) over (1:6.2+dfsg-2ubuntu6.31) ...
+...
+Setting up git (1:2.34.1-1ubuntu1.20) ...
+Setting up qemu-system-x86 (1:6.2+dfsg-2ubuntu6.32) ...
+Setting up qemu-system-gui (1:6.2+dfsg-2ubuntu6.32) ...
+Processing triggers for hicolor-icon-theme (0.17-2) ...
+Processing triggers for man-db (2.10.2-1) ...
