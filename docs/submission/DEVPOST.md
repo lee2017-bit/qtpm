@@ -1,8 +1,8 @@
 # Devpost submission text — qtpm
 
 Copy each section into the matching Devpost field. Everything below is limited to what is
-recorded in `docs/RESULTS.md` and `docs/evidence/`. Placeholders: https://youtu.be/bsky76ox15U (YouTube, public)
-and the repository must be **public** before submitting.
+recorded in `docs/RESULTS.md` and `docs/evidence/`. Demo video: https://youtu.be/bsky76ox15U (must be public). The repository must be **public** before
+submitting.
 
 ---
 
