@@ -46,9 +46,9 @@ Both pieces come from the open-source project [qtpm](https://github.com/lee2017-
 
 ### What you'll need
 
-- Ubuntu 22.04 (we tested it in WSL2 on Windows)
+- Ubuntu 22.04 with `sudo` rights and about 200 MB of free disk space (we tested it in WSL2 on Windows, without KVM)
 - QNX SDP 8.0 installed with a free non-commercial license (this codelab assumes `~/qnx800`). See the codelab [Get a non-commercial QNX license](https://qnx.github.io/codelabs/get-non-commercial-qnx-license/)
-- About 40 minutes (the first image build takes the longest)
+- About 40 minutes, mostly reading: on our PC all the commands together ran in under 3 minutes
 
 ---
 
@@ -70,15 +70,15 @@ swtpm --version
 ```
 
 ```
-QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.x)
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)
 TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
 ```
 
-(These are the versions this codelab was tested with.)
+(These are the versions this codelab was tested with; your Ubuntu package revision may be newer.)
 
 ### Check the QNX SDP and its TPM packages
 
-QNX SDP 8.0 ships the upper half of a TPM stack: the TPM broker `tabrm`, the TSS2 libraries and `tpm2-tools`. They are in the SDP package **Security – TCG** (`com.qnx.qnx800.target.security.tcg`).
+QNX SDP 8.0 ships the upper half of a TPM stack: the TPM broker `tabrm`, the TSS2 libraries and `tpm2-tools`. They are in the SDP package **QNX SDP 8.0 Security - Trusted Computing Group (TCG) support** (`com.qnx.qnx800.target.security.tcg`).
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
@@ -87,7 +87,11 @@ ls $QNX_TARGET/x86_64/sbin/tabrm \
    $QNX_TARGET/x86_64/usr/bin/tpm2_unseal
 ```
 
-All three files should be listed. If they are missing, add the **Security – TCG** package to your SDP 8.0 installation in QNX Software Center.
+All three files should be listed. If they are missing, install that package into your SDP 8.0 installation: in QNX Software Center, or with its command-line tool (the first path is where the Software Center installer put it on our PC):
+
+```
+~/qnx/qnxsoftwarecenter/qnxsoftwarecenter_clt -installPackage com.qnx.qnx800.target.security.tcg -destination ~/qnx800
+```
 
 <aside class="positive">
 What the SDP does <b>not</b> ship is a driver that reaches a TIS TPM like the one QEMU emulates. That missing bottom layer is what qtpm adds.
@@ -125,17 +129,18 @@ build/qnx-x86_64/libtss2-tcti-qtpm.so: ELF 64-bit LSB shared object, x86-64, ver
 ## Build a QNX image with qtpm inside
 Duration: 6:00
 
-`mkqnximage` builds a QNX 8.0 image for QEMU. First create a default image in a new folder. The first build takes a few minutes.
+`mkqnximage` builds a QNX 8.0 image for QEMU. First create a default image in a new folder. The build took less than 10 seconds on our PC.
 
 ```bash
 mkdir -p ~/qtpm-lab/img && cd ~/qtpm-lab/img
+source ~/qnx800/qnxsdp-env.sh
 mkqnximage --type=qemu --arch=x86_64 --noprompt --ssh-ident=none --force
 cp output/build/ifs.build base_ifs.build
 cp output/build/system.build base_system.build
 ls output
 ```
 
-You should see the boot image `ifs.bin` and the disk image `disk-qemu.vmdk` among the files. The two `base_*.build` copies record what the default image already contains; you will use them in a moment.
+`ls output` lists `build`, `di.params`, `disk-qemu`, `disk-qemu.vmdk`, `diskimage.out`, `ifs.bin`, `inc`, `option_files`, `options` and `procnto-smp-instr.sym`. The ones you need are the boot image `ifs.bin` and the disk `disk-qemu.vmdk`. The two `base_*.build` copies record what the default image already contains; you will use them in a moment.
 
 ### Create the files to add
 
@@ -211,6 +216,13 @@ mkqnximage --build --noprompt
 ls -l output/ifs.bin output/disk-qemu.vmdk
 ```
 
+```
+-rw-r--r-- 1 you you      169 Dec  8 14:22 output/disk-qemu.vmdk
+-rw-r--r-- 1 you you 10933276 Dec  8 14:22 output/ifs.bin
+```
+
+(Your dates differ.) Don't worry about the 169 bytes: `disk-qemu.vmdk` only describes the disk, and the disk data is in `output/disk-qemu` next to it. Your files went onto that disk.
+
 ---
 
 ## Boot QNX with a virtual TPM
@@ -241,20 +253,27 @@ qemu-system-x86_64 $ACCEL -m 1G -smp 2 \
   -display none -serial mon:stdio -no-reboot
 ```
 
-Without KVM (for example in some WSL2 setups) the boot takes a minute or two. You will see:
+Without KVM (in WSL2, `/dev/kvm` is often not writable for your user) QEMU emulates the CPU. Even so, QNX finished starting in about 10 seconds on our PC. You will see (shortened):
 
 ```
 ---> Starting slogger2
 ---> Starting PCI Services
 ---> Starting fsevmgr
----> Starting devb
+# ---> Starting devb
 ---> Mounting file systems
+...
 ---> Starting Networking
 ---> Starting sshd
 ---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 ```
 
-Press **Enter** to get the `#` prompt, then check that you are on QNX 8.0:
+Press **Enter** to get the `#` prompt. (A `#` also shows up early among the start-up lines: the console shell starts before the rest of the system.) Then check that you are on QNX 8.0:
 
 ```bash
 uname -a
@@ -302,9 +321,9 @@ qtpm -t dev random 16
 ```
 
 ```
-crw-rw----  1 root 40   0,   1 2026-12-08 10:00 /dev/tpm0
-  376852         98 qtpmd
-a05964c893da2cbb2362a43ae6f2d0b1
+crw-rw----  1 root 40 0,   1 2026-12-08 05:22 /dev/tpm0
+  565250         98 qtpmd
+617253e79aa2ef548b7b91a31179a35a
 ```
 
 (Your date, process ID and random bytes differ.) `/dev/tpm0` is a path that qtpmd registered with the QNX process manager. When `qtpm` opens it and writes a TPM command, the QNX kernel delivers that as a message to qtpmd, which runs the command on the TPM and replies. One process owns the hardware; every client goes through it.
@@ -371,9 +390,9 @@ pidin -F '%a %U %N' | grep -E 'qtpmd|tabrm'
 ```
 
 ```
-nr--r--r--  1 root root      0 2026-12-08 10:01 /dev/tpmrm0
-  376852         98 qtpmd
-  565270         40 tabrm
+nr--r--r--  1 root root 0 2026-12-08 05:23 /dev/tpmrm0
+  565250         98 qtpmd
+  602130         40 tabrm
 ```
 
 `tabrm` loaded `libtss2-tcti-qtpm.so`, which talks to `/dev/tpm0`. `tabrm` adds what a broker is for: it shares the TPM between many clients and swaps their keys and sessions in and out of the TPM's few slots.
@@ -386,8 +405,10 @@ tpm2_getrandom --hex 16; echo
 ```
 
 ```
-a971f1c0f87701e4e772f17ea96ccc69
+17917fcdda08a35703f6844eaf1dbdde
 ```
+
+(Your random bytes differ.)
 
 The whole chain works: `tpm2-tools -> tabrm -> qtpmd -> TPM`.
 
@@ -417,8 +438,8 @@ cat /tmp/ev.jsonl
 
 ```
   sha256:
-    0 : 0x…  (non-zero: recorded by the BIOS during boot)
-    4 : 0x…  (non-zero: recorded by the BIOS during boot)
+    0 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x1EB9AA21337CC1FA31CE5F56900D7BF59B9DDA366823095AED06544CAA2557CA
 controller-logic v1: max speed 0.50 m/s
   sha256:
     10: 0x0000000000000000000000000000000000000000000000000000000000000000
@@ -427,6 +448,8 @@ measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280
     10: 0xFA221469BC241F1E281AEC18492270CD730EADB035856348E08B128A8533E3C9
 {"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
 ```
+
+PCR 0 and PCR 4 are not zero: the BIOS (SeaBIOS) recorded measurements in them during boot, before QNX started. We got the same two values on every boot with QEMU 6.2; another QEMU version gives other values.
 
 `f733…bd12` is the SHA-256 of `app.bin`, and `FA22…E3C9` is the new PCR value. You can check both on your Ubuntu host (in a second terminal):
 
@@ -518,14 +541,17 @@ In this lab you measured the app by hand, so you also see the limit: whoever can
 ## Clean up
 Duration: 1:00
 
-Leave QEMU with **Ctrl-A**, then **X**. Then stop the TPM emulator on the host:
+Leave QEMU with **Ctrl-A**, then **X**. QEMU prints `QEMU: Terminated`. swtpm stops by itself when QEMU disconnects. Check on the host:
 
 ```bash
-cd ~/qtpm-lab
-kill $(cat tpm/swtpm.pid) 2>/dev/null || true
+pgrep -a swtpm || echo "swtpm has stopped"
 ```
 
-swtpm normally ends together with QEMU, so the `kill` may have nothing left to stop. To boot again, start swtpm again first (the command in *Boot QNX with a virtual TPM*). The TPM state lives in `~/qtpm-lab/tpm`; delete that folder to start with a fresh TPM.
+```
+swtpm has stopped
+```
+
+If a `swtpm` line is listed instead (for example because QEMU never started), stop it with `kill` and that process ID. To boot again, start swtpm again first (the command in *Boot QNX with a virtual TPM*). The TPM state lives in `~/qtpm-lab/tpm`; delete that folder to start with a fresh TPM.
 
 ---
 
@@ -534,6 +560,7 @@ Duration: 2:00
 
 | What you see | What it means / what to do |
 |---|---|
+| `qemu-system-x86_64: -chardev socket,id=chrtpm,path=tpm/sock: Failed to connect to 'tpm/sock': No such file or directory` | swtpm is not running: it stops when QEMU exits. Start swtpm again (the command in *Boot QNX with a virtual TPM*), then QEMU. |
 | `qtpmd: no TPM at 0xfed40000: …` | QEMU has no TPM device. Check the `-chardev … -tpmdev … -device tpm-tis` line, and that swtpm was running before QEMU started. |
 | `qtpmd: map TIS window at 0xfed40000: … (needs PROCMGR_AID_MEM_PHYS)` | qtpmd must be started as root (it gives root up after start-up). |
 | `slog2info` shows `tabrm: resource manager initialization failed` after `Can't load TCTI module … (Library cannot be found)` | `tabrm` could not load the TCTI named in `tabrm_qtpm.cfg`. Check that `/system/lib/libtss2-tcti-qtpm.so` is in the image and that `/dev/tpm0` exists before you start `tabrm`. |

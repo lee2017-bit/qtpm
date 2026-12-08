@@ -1,0 +1,395 @@
+qtpm codelab verification run, 2026-12-08
+
+Codelab: docs/codelab/qnx-tpm-seal-qemu/qnx-tpm-seal-qemu.md (branch tutorial). The commands in this
+run are the commands committed together with this file.
+
+Host: Windows 10, WSL2, Ubuntu 22.04. QNX SDP 8.0 in ~/qnx800. QEMU 6.2.0 with TCG (no KVM: /dev/kvm
+is not writable for the user), swtpm 0.6.3.
+
+Method: every bash block of the codelab, in order, with no other commands in between.
+- Host blocks ran in one bash session, like one terminal.
+- The QEMU command ran in its own pseudo-terminal. Each QNX block was pasted into the QNX serial
+  console in one piece, the way a reader pastes a copied block.
+- The only change to the commands: ~/qtpm -> ~/tutorial-check/qtpm and ~/qtpm-lab -> ~/tutorial-check/qtpm-lab.
+- The home folder is shown as /home/you.
+
+Not run:
+- `sudo apt ...`: sudo asks for the user's password. The packages were already installed (see the dpkg check).
+- The optional qnxsoftwarecenter_clt command: the TCG files were already present.
+
+Lines in [brackets] were added by the driver. Their times include the driver's wait for quiet output.
+"SIDE CHECK" is not a tutorial step: it records what a reader sees when booting again without restarting swtpm.
+
+Machine time for the whole run: 169 s (QEMU start to "Startup complete": 7.7 s).
+------------------------------------------------------------------------------------------------
+run started 2026-12-08 14:21:50, paste mode block
+
+===== HOST: Install the host tools (apt)
+$ sudo apt update
+$ sudo apt install -y git build-essential qemu-system-x86 swtpm swtpm-tools
+[not run by the driver: sudo asks for a password; the packages are already installed:]
+
+===== HOST: (check) packages already installed
+$ dpkg -l git build-essential qemu-system-x86 swtpm swtpm-tools | awk '/^ii/{print $1, $2, $3}'
+ii build-essential 12.9ubuntu3
+ii git 1:2.34.1-1ubuntu1.18
+ii qemu-system-x86 1:6.2+dfsg-2ubuntu6.31
+ii swtpm 0.6.3-0ubuntu3.3
+ii swtpm-tools 0.6.3-0ubuntu3.3
+[exit 0, 0.0 s]
+
+===== HOST: Install the host tools
+$ qemu-system-x86_64 --version | head -1
+$ swtpm --version
+QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)
+TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
+[exit 0, 0.1 s]
+
+===== HOST: Install the host tools
+$ source ~/qnx800/qnxsdp-env.sh
+$ ls $QNX_TARGET/x86_64/sbin/tabrm \
+$    $QNX_TARGET/x86_64/lib/dll/tabrm_rm_mod_intel.so \
+$    $QNX_TARGET/x86_64/usr/bin/tpm2_unseal
+QNX_HOST=/home/you/qnx800/host/linux/x86_64
+QNX_TARGET=/home/you/qnx800/target/qnx
+MAKEFLAGS=-I/home/you/qnx800/target/qnx/usr/include
+/home/you/qnx800/target/qnx/x86_64/lib/dll/tabrm_rm_mod_intel.so
+/home/you/qnx800/target/qnx/x86_64/sbin/tabrm
+/home/you/qnx800/target/qnx/x86_64/usr/bin/tpm2_unseal
+[exit 0, 0.0 s]
+
+===== HOST: Get qtpm and build it with qcc
+$ git clone https://github.com/lee2017-bit/qtpm.git ~/tutorial-check/qtpm
+$ cd ~/tutorial-check/qtpm
+$ source ~/qnx800/qnxsdp-env.sh
+$ make CC="qcc -Vgcc_ntox86_64" OUT=build/qnx-x86_64
+$ file build/qnx-x86_64/qtpm build/qnx-x86_64/qtpmd build/qnx-x86_64/libtss2-tcti-qtpm.so
+Cloning into '/home/you/tutorial-check/qtpm'...
+QNX_HOST=/home/you/qnx800/host/linux/x86_64
+QNX_TARGET=/home/you/qnx800/target/qnx
+MAKEFLAGS=-I/home/you/qnx800/target/qnx/usr/include
+mkdir -p build/qnx-x86_64
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/tpm2_cmds.c -o build/qnx-x86_64/tpm2_cmds.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/tis.c -o build/qnx-x86_64/tis.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/regs_mmio.c -o build/qnx-x86_64/regs_mmio.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/sha256.c -o build/qnx-x86_64/sha256.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/transport_swtpm.c -o build/qnx-x86_64/transport_swtpm.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -c src/transport_dev.c -o build/qnx-x86_64/transport_dev.o
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude tools/qtpm.c build/qnx-x86_64/tpm2_cmds.o build/qnx-x86_64/tis.o build/qnx-x86_64/regs_mmio.o build/qnx-x86_64/sha256.o build/qnx-x86_64/transport_swtpm.o build/qnx-x86_64/transport_dev.o -o build/qnx-x86_64/qtpm -lsocket
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude tests/dev_contract.c -o build/qnx-x86_64/dev_contract
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude src/qtpmd.c build/qnx-x86_64/tpm2_cmds.o build/qnx-x86_64/tis.o build/qnx-x86_64/regs_mmio.o build/qnx-x86_64/sha256.o build/qnx-x86_64/transport_swtpm.o build/qnx-x86_64/transport_dev.o -o build/qnx-x86_64/qtpmd -lsocket -lsecpol
+qcc -Vgcc_ntox86_64 -O2 -g -std=c11 -Wall -Wextra  -Iinclude -shared -fPIC -Wl,-soname,libtss2-tcti-qtpm.so src/tcti_qtpm.c -o build/qnx-x86_64/libtss2-tcti-qtpm.so
+build/qnx-x86_64/qtpm:                 ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=6603bdbdf5d3983b7cbda5b46a7e66d4, with debug_info, not stripped
+build/qnx-x86_64/qtpmd:                ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=2969897ba2ecc34b9a2912e42b6b549a, with debug_info, not stripped
+build/qnx-x86_64/libtss2-tcti-qtpm.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[md5/uuid]=2a77dde92320242502f75f9e87811d96, with debug_info, not stripped
+[exit 0, 3.1 s]
+
+===== HOST: Build a QNX image with qtpm inside
+$ mkdir -p ~/tutorial-check/qtpm-lab/img && cd ~/tutorial-check/qtpm-lab/img
+$ source ~/qnx800/qnxsdp-env.sh
+$ mkqnximage --type=qemu --arch=x86_64 --noprompt --ssh-ident=none --force
+$ cp output/build/ifs.build base_ifs.build
+$ cp output/build/system.build base_system.build
+$ ls output
+QNX_HOST=/home/you/qnx800/host/linux/x86_64
+QNX_TARGET=/home/you/qnx800/target/qnx
+MAKEFLAGS=-I/home/you/qnx800/target/qnx/usr/include
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/you/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+build
+di.params
+disk-qemu
+disk-qemu.vmdk
+diskimage.out
+ifs.bin
+inc
+option_files
+options
+procnto-smp-instr.sym
+[exit 0, 5.4 s]
+
+===== HOST: Build a QNX image with qtpm inside
+$ cd ~/tutorial-check/qtpm-lab
+$ printf 'controller-logic v1: max speed 0.50 m/s\n' > app.bin
+$ printf 'controller-logic v2: max speed 5.00 m/s\n' > app_v2.bin
+$ cat > tabrm_qtpm.cfg <<'JSON'
+$ {
+$     "background": true,
+$     "drop_root_ids": "40:40",
+$     "dev_path_name": "/dev/tpmrm0",
+$     "tcti_module_name": "/system/lib/libtss2-tcti-qtpm.so",
+$     "tcti_mod_config": "/dev/tpm0",
+$     "rm_module_name": "tabrm_rm_mod_intel.so",
+$     "rm_mod_config": { "max_sessions": 16, "max_transient_objects": 27 }
+$ }
+$ JSON
+[exit 0, 0.0 s]
+
+===== HOST: Build a QNX image with qtpm inside
+$ cd ~/tutorial-check/qtpm-lab/img
+$ source ~/qnx800/qnxsdp-env.sh
+$ T=$QNX_TARGET/x86_64
+$ B=~/tutorial-check/qtpm/build/qnx-x86_64
+$ SN=local/snippets; mkdir -p $SN
+$ have() { grep -qs "$1" base_ifs.build base_system.build; }
+$ {
+$   # qtpm: the driver, the CLI and the TCTI
+$   for f in qtpm qtpmd; do echo "[uid=0 gid=0 perms=0755] bin/$f=$B/$f"; done
+$   echo "[uid=0 gid=0 perms=0755] lib/libtss2-tcti-qtpm.so=$B/libtss2-tcti-qtpm.so"
+$   # QNX's own TPM stack from the SDP: the broker, its libraries and a few tpm2-tools
+$   echo "[uid=0 gid=0 perms=0444] etc/tabrm_qtpm.cfg=$HOME/tutorial-check/qtpm-lab/tabrm_qtpm.cfg"
+$   echo "[uid=0 gid=0 perms=0755] bin/tabrm=$T/sbin/tabrm"
+$   echo "[uid=0 gid=0 perms=0755] lib/dll/tabrm_rm_mod_intel.so=$T/lib/dll/tabrm_rm_mod_intel.so"
+$   for l in lib/libtcti_tabrm.so.1 lib/libtss2_helper.so.1 usr/lib/libtss2-mu.so.1 usr/lib/libtss2-sys.so.1 \
+$            usr/lib/libtss2-rc.so.1 usr/lib/libtss2-esys.so.1 usr/lib/libtss2-tctildr.so.1 \
+$            lib/libsecpol.so.1 usr/lib/libcares.so.8; do
+$     n=${l##*/}; have "$n" || echo "[uid=0 gid=0 perms=0755] lib/$n=$T/$l"
+$   done
+$   for t in getrandom pcrread createprimary createpolicy create load unseal; do
+$     echo "[uid=0 gid=0 perms=0755] bin/tpm2_$t=$T/usr/bin/tpm2_$t"
+$   done
+$ } > $SN/system_files.qtpm
+$ {
+$   echo "[uid=0 gid=0 perms=0644] qtpm/app.bin=$HOME/tutorial-check/qtpm-lab/app.bin"
+$   echo "[uid=0 gid=0 perms=0644] qtpm/app_v2.bin=$HOME/tutorial-check/qtpm-lab/app_v2.bin"
+$ } > $SN/data_files.qtpm
+$ cat $SN/system_files.qtpm | head -4
+QNX_HOST=/home/you/qnx800/host/linux/x86_64
+QNX_TARGET=/home/you/qnx800/target/qnx
+MAKEFLAGS=-I/home/you/qnx800/target/qnx/usr/include
+[uid=0 gid=0 perms=0755] bin/qtpm=/home/you/tutorial-check/qtpm/build/qnx-x86_64/qtpm
+[uid=0 gid=0 perms=0755] bin/qtpmd=/home/you/tutorial-check/qtpm/build/qnx-x86_64/qtpmd
+[uid=0 gid=0 perms=0755] lib/libtss2-tcti-qtpm.so=/home/you/tutorial-check/qtpm/build/qnx-x86_64/libtss2-tcti-qtpm.so
+[uid=0 gid=0 perms=0444] etc/tabrm_qtpm.cfg=/home/you/tutorial-check/qtpm-lab/tabrm_qtpm.cfg
+[exit 0, 0.0 s]
+
+===== HOST: Build a QNX image with qtpm inside
+$ mkqnximage --build --noprompt
+$ ls -l output/ifs.bin output/disk-qemu.vmdk
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/you/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+-rw-r--r-- 1 you you      169 Dec  8 14:22 output/disk-qemu.vmdk
+-rw-r--r-- 1 you you 10933276 Dec  8 14:22 output/ifs.bin
+[exit 0, 2.2 s]
+
+===== HOST: Boot QNX with a virtual TPM
+$ mkdir -p ~/tutorial-check/qtpm-lab/tpm && cd ~/tutorial-check/qtpm-lab
+$ swtpm socket --tpm2 --tpmstate dir=tpm --ctrl type=unixio,path=tpm/sock \
+$       --daemon --pid file=tpm/swtpm.pid --log file=tpm/swtpm.log
+[exit 0, 0.0 s]
+
+===== HOST (terminal 1): Boot QNX with a virtual TPM (QEMU)
+$ cd ~/tutorial-check/qtpm-lab
+$ ACCEL="-accel tcg -cpu max"; [ -w /dev/kvm ] && ACCEL="-enable-kvm -cpu host"
+$ qemu-system-x86_64 $ACCEL -m 1G -smp 2 \
+$   -kernel img/output/ifs.bin -drive file=img/output/disk-qemu.vmdk,if=ide,id=drv0 \
+$   -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
+$   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
+$   -chardev socket,id=chrtpm,path=tpm/sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0 \
+$   -display none -serial mon:stdio -no-reboot
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+---> Starting sshd
+---> Starting misc
+
+To exit QEMU, type <ctrl>a x
+
+Process count:22
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+[driver: no prompt yet, pressing Enter]
+
+# 
+===== QNX: Boot QNX with a virtual TPM
+uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# 
+[prompt after 13.5 s]
+
+===== QNX: Start the TPM driver (qtpmd)
+qtpmd -S -U 98:98 -g 40 -m 0660
+qtpmd: TPM at 0xfed40000 vendor 0x1014 device 0x0001 rev 0x01
+qtpmd: TPM2_Startup(CLEAR) + SelfTest done
+qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
+# 
+[prompt after 12.0 s]
+
+===== QNX: Start the TPM driver (qtpmd)
+ls -l /dev/tpm0
+crw-rw----  1 root 40 0,   1 2026-12-08 05:22 /dev/tpm0
+# pidin -F '%a %U %N' | grep qtpmd
+  565250         98 qtpmd             
+# qtpm -t dev random 16
+617253e79aa2ef548b7b91a31179a35a
+# 
+[prompt after 12.0 s]
+
+===== QNX: Put QNX's TPM stack on top
+tabrm -C /system/etc/tabrm_qtpm.cfg
+# ls -l /dev/tpmrm0
+nr--r--r--  1 root root 0 2026-12-08 05:23 /dev/tpmrm0
+# pidin -F '%a %U %N' | grep -E 'qtpmd|tabrm'
+  565250         98 qtpmd             
+  602130         40 tabrm             
+# 
+[prompt after 13.5 s]
+
+===== QNX: Put QNX's TPM stack on top
+export TPM2TOOLS_TCTI=libtcti_tabrm.so.1
+# tpm2_getrandom --hex 16; echo
+17917fcdda08a35703f6844eaf1dbdde
+# 
+[prompt after 12.0 s]
+
+===== QNX: Measure your app into PCR 10
+tpm2_pcrread sha256:0,4
+  sha256:
+    0 : 0xE21B703EE69C77476BCCB43EC0336A9A1B2914B378944F7B00A10214CA8FEA93
+    4 : 0x1EB9AA21337CC1FA31CE5F56900D7BF59B9DDA366823095AED06544CAA2557CA
+# cat /data/qtpm/app.bin
+controller-logic v1: max speed 0.50 m/s
+# tpm2_pcrread sha256:10
+  sha256:
+    10: 0x0000000000000000000000000000000000000000000000000000000000000000
+# qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
+measured /data/qtpm/app.bin into PCR 10: f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12
+# tpm2_pcrread sha256:10
+  sha256:
+    10: 0xFA221469BC241F1E281AEC18492270CD730EADB035856348E08B128A8533E3C9
+# cat /tmp/ev.jsonl
+{"pcr":10,"digest":"f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12","name":"/data/qtpm/app.bin"}
+# 
+[prompt after 25.8 s]
+
+===== HOST: Measure your app into PCR 10 (second terminal on the host)
+$ cd ~/tutorial-check/qtpm-lab
+$ sha256sum app.bin
+$ python3 -c "import hashlib; d=hashlib.sha256(open('app.bin','rb').read()).digest(); print(hashlib.sha256(bytes(32)+d).hexdigest())"
+f733cae84f6cba390874b87d16332339b3a8280768996485cbc7966a855bbd12  app.bin
+fa221469bc241f1e281aec18492270cd730eadb035856348e08b128a8533e3c9
+[exit 0, 0.0 s]
+
+===== QNX: Seal a secret to PCR 10
+echo "factory-net-psk-7f3a91c2" > /tmp/netkey
+# tpm2_createprimary -Q -C o -G ecc -c /tmp/prim.ctx
+# tpm2_pcrread -Q -o /tmp/pcr10.bin sha256:10
+# tpm2_createpolicy -Q --policy-pcr -l sha256:10 -f /tmp/pcr10.bin -L /tmp/pcr10.policy
+# tpm2_create -Q -C /tmp/prim.ctx -L /tmp/pcr10.policy -i /tmp/netkey -u /tmp/seal.pub -r /tmp/seal.priv
+# tpm2_load -Q -C /tmp/prim.ctx -u /tmp/seal.pub -r /tmp/seal.priv -c /tmp/seal.ctx
+# rm /tmp/netkey
+# 
+[prompt after 12.0 s]
+
+===== QNX: Seal a secret to PCR 10
+tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+factory-net-psk-7f3a91c2
+# 
+[prompt after 12.0 s]
+
+===== QNX: Replace the app: the TPM refuses
+cat /data/qtpm/app_v2.bin
+controller-logic v2: max speed 5.00 m/s
+# qtpm -t dev measure 10 /data/qtpm/app_v2.bin /tmp/ev.jsonl
+measured /data/qtpm/app_v2.bin into PCR 10: 02e4358826aff68a99ebca7d824f4d69b18fd128aedc3acf2e8361a01753db4f
+# tpm2_pcrread sha256:10
+  sha256:
+    10: 0x5D10EAC41EED1C05E273AFE8E174533149CEF4F121AEA97761B9EFB5A959EEE0
+# tpm2_unseal -c /tmp/seal.ctx -p pcr:sha256:10
+ERROR: Esys_Unseal(0x99D) - tpm:session(1):a policy check failed
+ERROR: Unable to run tpm2_unseal
+# 
+[prompt after 13.7 s]
+
+===== QNX: Clean up: Ctrl-A, X
+QEMU: Terminated
+[qemu exited, status 0]
+
+===== HOST: (wait 1 s)
+$ sleep 1
+[exit 0, 1.0 s]
+
+===== HOST: Clean up
+$ pgrep -a swtpm || echo "swtpm has stopped"
+swtpm has stopped
+[exit 0, 0.0 s]
+
+===== SIDE CHECK (not a tutorial step): boot again without starting swtpm first
+qemu-system-x86_64: -chardev socket,id=chrtpm,path=tpm/sock: Failed to connect to 'tpm/sock': No such file or directory
+[qemu exited, status 256]
+
+===== HOST: (check) disk use
+$ du -sh ~/tutorial-check
+179M	/home/you/tutorial-check
+[exit 0, 0.0 s]
+
+{"start": 0.0, "block1_s": 0.1, "block2_s": 0.0, "block3_s": 3.1, "block4_s": 5.4, "block5_s": 0.0, "block6_s": 0.1, "block7_s": 2.2, "block8_s": 0.0, "qemu_start": 10.9, "boot_complete": 18.6, "boot_prompt": 41.6, "block16_s": 0.0, "qemu_exit": 168.2, "end": 169.3}
