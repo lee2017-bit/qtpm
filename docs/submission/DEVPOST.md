@@ -1,7 +1,7 @@
 # Devpost submission text — qtpm
 
 Copy each section into the matching Devpost field. Everything below is limited to what is
-recorded in `docs/RESULTS.md` and `docs/evidence/`. Placeholders: `<VIDEO_URL>` (YouTube, public)
+recorded in `docs/RESULTS.md` and `docs/evidence/`. Placeholders: https://youtu.be/bsky76ox15U (YouTube, public)
 and the repository must be **public** before submitting.
 
 ---
@@ -21,7 +21,7 @@ see the "Driver model" bullet under *How we built it*.)
 
 ## Links
 - Repository (Apache-2.0): https://github.com/lee2017-bit/qtpm
-- Demo video: `<VIDEO_URL>`
+- Demo video: https://youtu.be/bsky76ox15U
 
 ## Built with
 `c` · `qnx` · `qnx-sdp-8.0` · `qcc` · `resource-manager` · `secpol` · `mkqnximage` · `tpm2` · `tpm2-tss` · `tpm2-tools` · `qemu` · `swtpm` · `ovmf` · `python`

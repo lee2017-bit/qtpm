@@ -17,13 +17,11 @@
 
 ## YouTube upload
 - **Title:** qtpm — TPM 2.0 driver and remote attestation for QNX OS 8.0 (QNX Global Hackathon)
-- **Visibility:** Public. **Subtitles:** upload `qtpm_captions.srt` (English).
+- **Uploaded:** https://youtu.be/bsky76ox15U (links left out of the description: YouTube asks for channel verification for external links). **Visibility:** Public. **Subtitles:** upload `qtpm_captions.srt` (English).
 - **Description:**
   > Was this machine controller changed since we installed it? qtpm lets a QNX 8.0 device prove it with its TPM:
   > a /dev/tpm0 resource manager, QNX's own tabrm and tpm2-tools on top, sealed keys, remote attestation and
   > secpol-controlled TPM access. Results shown are replays of recorded runs on QNX 8.0 (QEMU x86_64 + swtpm);
-  > Code (Apache-2.0): https://github.com/lee2017-bit/qtpm
-  > raw logs: https://github.com/lee2017-bit/qtpm/tree/main/docs/evidence
   > Narration: synthetic voice (Piper TTS).
 
 ## Scenes
