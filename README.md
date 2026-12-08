@@ -2,6 +2,8 @@
 
 **Demo video (2:48):** https://youtu.be/bsky76ox15U
 
+**Codelab (step by step, about 40 min):** [Give QNX 8.0 a TPM: seal a secret to your app on QEMU](docs/codelab/qnx-tpm-seal-qemu/)
+
 **Was this machine controller changed since we installed it?** Asking the controller is
 not proof: compromised software can answer anything. qtpm lets a QNX 8.0 device answer
 with a signature from its TPM 2.0, a security chip that many industrial PCs and
