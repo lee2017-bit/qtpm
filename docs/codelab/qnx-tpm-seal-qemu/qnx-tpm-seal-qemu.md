@@ -46,7 +46,7 @@ Both pieces come from the open-source project [qtpm](https://github.com/lee2017-
 
 ### What you'll need
 
-- Ubuntu 22.04 or 24.04 (native or WSL2), about 5 GB free disk
+- Ubuntu 22.04 (we tested it in WSL2 on Windows)
 - QNX SDP 8.0 installed with a free non-commercial license (this codelab assumes `~/qnx800`). See the codelab [Get a non-commercial QNX license](https://qnx.github.io/codelabs/get-non-commercial-qnx-license/)
 - About 40 minutes (the first image build takes the longest)
 
@@ -74,7 +74,7 @@ QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.x)
 TPM emulator version 0.6.3, Copyright (c) 2014-2021 IBM Corp.
 ```
 
-(Any QEMU from 6.2 and swtpm from 0.6 works; Ubuntu 24.04 ships newer versions.)
+(These are the versions this codelab was tested with.)
 
 ### Check the QNX SDP and its TPM packages
 
@@ -289,8 +289,8 @@ qtpmd: serving /dev/tpm0 (mode 660 uid 0 gid 40, uid now 98)
 
 What happened:
 
-1. qtpmd mapped the TPM's register window and read its identity (vendor `0x1014` is the software TPM).
-2. `-S` sent `TPM2_Startup` and a self-test. On a real board the firmware usually does this; QEMU's direct kernel boot does not.
+1. qtpmd mapped the TPM's register window and read its identity. `0x1014` is IBM's TCG vendor ID, which swtpm reports.
+2. `-S` sends `TPM2_Startup` and a self-test in case no firmware started the TPM. In this QEMU setup the BIOS (SeaBIOS) has already started it and measured itself into PCRs 0–7; the TPM then answers "already initialized", which qtpmd counts as success. You will see those firmware measurements in a later step.
 3. It attached `/dev/tpm0` with mode `660`, group `40` (`-m`, `-g`), and then gave up root: it now runs as uid 98 (`-U`), after locking the abilities it no longer needs.
 
 Look at the result:
@@ -308,6 +308,54 @@ a05964c893da2cbb2362a43ae6f2d0b1
 ```
 
 (Your date, process ID and random bytes differ.) `/dev/tpm0` is a path that qtpmd registered with the QNX process manager. When `qtpm` opens it and writes a TPM command, the QNX kernel delivers that as a message to qtpmd, which runs the command on the TPM and replies. One process owns the hardware; every client goes through it.
+
+---
+
+## Look inside the resource manager
+Duration: 4:00
+
+You did not write a kernel driver: on QNX, drivers are ordinary processes. qtpmd becomes "the TPM driver" in three moves, all in [`src/qtpmd.c`](https://github.com/lee2017-bit/qtpm/blob/main/src/qtpmd.c) (shortened here; `...` marks removed lines).
+
+**1. Map the hardware and register a path.** The TIS register window is mapped with `mmap_device_memory()` (in `src/regs_mmio.c`), then the process registers `/dev/tpm0` with its own read and write handlers:
+
+```c
+iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &cfuncs, _RESMGR_IO_NFUNCS, &iofuncs);
+iofuncs.read = io_read;
+iofuncs.write = io_write;
+iofuncs.notify = io_notify;
+iofunc_attr_init(&g_attr, S_IFCHR | mode, NULL, NULL);
+...
+if (secpol_resmgr_attach(NULL, dpp, &rattr, path, _FTYPE_ANY, 0, &cfuncs, &iofuncs, &g_attr, &perms_set) == -1) {
+    LOG("secpol_resmgr_attach(%s): %s", path, strerror(errno)); return 1;
+}
+drop_privileges(runas);
+```
+
+**2. A write is one TPM command.** When a client calls `write()` on `/dev/tpm0`, the kernel delivers it to qtpmd as a message, and `io_write` runs it on the TPM:
+
+```c
+static int io_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *o) {
+    ...
+    size_t n = _IO_WRITE_GET_NBYTES(msg);
+    if (o->rsp_len) return EBUSY;                     /* previous response not read */
+    if (n < 10 || n > QTPM_MAX_COMMAND) return EINVAL;
+    if (resmgr_msgget(ctp, g_cmd, n, sizeof msg->i) != (ssize_t)n) return EIO;
+    if (be32(g_cmd + 2) != n) return EINVAL;          /* one whole command per write */
+    ...
+    int r = g_tpm.transmit(g_tpm.ctx, g_cmd, n, o->rsp, sizeof o->rsp, &rl);
+    ...
+    o->rsp_len = rl; o->rsp_off = 0;
+```
+
+**3. A read returns the response** kept for that open file (`o`), so two clients never see each other's answers:
+
+```c
+    size_t want = _IO_READ_GET_NBYTES(msg), left = o->rsp_len - o->rsp_off;
+    size_t n = want < left ? want : left;
+    SETIOV(ctp->iov, o->rsp + o->rsp_off, n);
+```
+
+The main loop is single-threaded (`dispatch_block()` then `dispatch_handler()`), so TPM commands from all clients run one at a time, which is what a TPM needs. The same shape (a standalone process, a single-threaded resource manager, a hardware-specific part) is how the QNX Driver Development Kit structures its drivers.
 
 ---
 
@@ -356,9 +404,10 @@ PCR_new = SHA-256( PCR_old || measurement )
 
 There is no command to set or undo a PCR. That is what makes it trustworthy: if the bad software is measured, the record of it stays until the next reset.
 
-Read PCR 10, measure the app into it, and read it again:
+First look at what the firmware already measured, then read PCR 10, measure the app into it, and read it again:
 
 ```bash
+tpm2_pcrread sha256:0,4
 cat /data/qtpm/app.bin
 tpm2_pcrread sha256:10
 qtpm -t dev measure 10 /data/qtpm/app.bin /tmp/ev.jsonl
@@ -367,6 +416,9 @@ cat /tmp/ev.jsonl
 ```
 
 ```
+  sha256:
+    0 : 0x…  (a non-zero value: the BIOS measured itself)
+    4 : 0x…  (a non-zero value: what the BIOS booted)
 controller-logic v1: max speed 0.50 m/s
   sha256:
     10: 0x0000000000000000000000000000000000000000000000000000000000000000
@@ -455,8 +507,10 @@ ERROR: Unable to run tpm2_unseal
 
 `0x99D` is the TPM's answer: the policy session does not match, because PCR 10 is no longer the approved value. Software on QNX cannot fix that, even as root: there is no command to set PCR 10 back. Only a reset followed by measuring the approved app again brings the value back.
 
-<aside class="positive">
-This is how a device can keep its credentials only while it runs approved software: a modified controller simply cannot join the network.
+This is the core of how a device can keep a credential only while it runs approved software.
+
+<aside class="negative">
+In this lab you measured the app by hand, so you also see the limit: whoever can extend PCR 10 decides what gets measured. After a reboot, an attacker with root could run the modified app but measure the hash of the approved one, and the secret would unseal. A real system closes that gap by measuring from a component the attacker cannot change (the firmware or a verified boot image, before the app starts) and by limiting who may extend PCRs. Both are in <i>Next steps</i>.
 </aside>
 
 ---
@@ -468,10 +522,22 @@ Leave QEMU with **Ctrl-A**, then **X**. Then stop the TPM emulator on the host:
 
 ```bash
 cd ~/qtpm-lab
-kill $(cat tpm/swtpm.pid)
+kill $(cat tpm/swtpm.pid) 2>/dev/null || true
 ```
 
-The TPM state lives in `~/qtpm-lab/tpm`. Delete that folder to start with a fresh TPM next time.
+swtpm normally ends together with QEMU, so the `kill` may have nothing left to stop. To boot again, start swtpm again first (the command in *Boot QNX with a virtual TPM*). The TPM state lives in `~/qtpm-lab/tpm`; delete that folder to start with a fresh TPM.
+
+---
+
+## Troubleshooting
+Duration: 2:00
+
+| What you see | What it means / what to do |
+|---|---|
+| `qtpmd: no TPM at 0xfed40000: …` | QEMU has no TPM device. Check the `-chardev … -tpmdev … -device tpm-tis` line, and that swtpm was running before QEMU started. |
+| `qtpmd: map TIS window at 0xfed40000: … (needs PROCMGR_AID_MEM_PHYS)` | qtpmd must be started as root (it gives root up after start-up). |
+| `slog2info` shows `tabrm: resource manager initialization failed` after `Can't load TCTI module … (Library cannot be found)` | `tabrm` could not load the TCTI named in `tabrm_qtpm.cfg`. Check that `/system/lib/libtss2-tcti-qtpm.so` is in the image and that `/dev/tpm0` exists before you start `tabrm`. |
+| `ERROR: Esys_Unseal(0x99D) … a policy check failed` before you replaced the app | PCR 10 changed after sealing (for example `measure` ran twice). PCR 10 only goes back to zero after a reboot: reboot, measure `app.bin` once, and seal again. |
 
 ---
 
@@ -483,8 +549,8 @@ You attached a TPM to QNX 8.0, served it with a resource manager, ran QNX's own 
 From here, in the [qtpm repository](https://github.com/lee2017-bit/qtpm):
 
 - **Remote attestation.** Instead of trusting the device's own answer, an operator sends a random challenge and the TPM signs the PCRs together with it (`qtpm -t dev quote <nonce> 10`). `verifier/qtpm_verify.py` on the operator's PC checks the signature, the challenge, the event log and the known-good list. `tools/pc/demo.sh` runs the whole story in one boot.
-- **Who may use the TPM.** `qtpmd -P` checks every TPM command against a QNX security policy (secpol) class `qtpm` (use, extend, quote, unseal, admin), so even a root process of an untrusted type cannot extend a PCR or get a quote. See `tools/pc/k3_secpol.sh`.
-- **Measured boot.** Booted through UEFI (OVMF), the firmware measures the whole QNX boot image into PCR 4. See `tools/pc/k2_uefi_pcr.sh`.
+- **Who may use the TPM.** `qtpmd -P` checks every TPM command against a QNX security policy (secpol) class `qtpm` (use, extend, quote, unseal, admin), so even a root process of an untrusted type cannot extend a PCR or get a quote. That closes the gap from the previous step. See `tools/pc/k3_secpol.sh`.
+- **Measured boot.** Booted through UEFI (OVMF), the firmware measures the whole QNX boot image into PCR 4, before any QNX software runs. See `tools/pc/k2_uefi_pcr.sh`.
 
 ### Learn more
 
