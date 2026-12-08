@@ -83,6 +83,8 @@ All three files should be listed. If they are missing, install that package into
 ~/qnx/qnxsoftwarecenter/qnxsoftwarecenter_clt -installPackage com.qnx.qnx800.target.security.tcg -destination ~/qnx800
 ```
 
+We did not need to run this command: the package was already installed on our PC. If the tool asks you to sign in, add your myQNX account options as described in the QNX Software Center guide.
+
 > **Tip:** What the SDP does **not** ship is a driver that reaches a TIS TPM like the one QEMU emulates. That missing bottom layer is what qtpm adds.
 
 ---
